@@ -275,7 +275,7 @@ EXPOSICIONES = [
     ("2025", "ind", "Aves del cielo maya", "Exposición de acuarelas dedicada a las aves cantoras. FILEY – UADY, Centro de Convenciones Yucatán Siglo XXI, Mérida. 22 al 30 de marzo.", False),
     ("2025", "cur", "Guardianes del cielo: aves rapaces", "Exposición colectiva coordinada por la artista. Centro Cultural Casamata, Mérida. Inauguración: 19 de septiembre.", False),
     ("2025", "cur", "Nido y vuelo: la maternidad de las aves desde la perspectiva femenina", "Con Amazilias, Red de Observadoras de Aves en México. Centro Cultural José Martí, Mérida. Inauguración: 9 de mayo.", False),
-    ("2025", "cur", "Cultura y naturaleza del Mayab", "Exposición organizada por la artista. Centro Cultural José Martí, Mérida. Del 24 de octubre al 20 de noviembre.", False),
+    ("2024", "cur", "Cultura y naturaleza del Mayab", "Exposición colectiva organizada por la artista en homenaje al maestro Manuel Lizama. Centro Cultural José Martí, Mérida. Del 24 de octubre al 20 de noviembre.", False),
     ("2024", "col", "Reinterpretaciones pictóricas: un juego de luz y sombra", "La Noche Blanca 18. Fototeca Pedro Guerra y colectiva coordinada por el Mtro. Manuel May Tilán. Museo de la Ciudad, Mérida. 30 de noviembre.", False),
     ("2024", "cur", "Alas de libertad", "Serie de pinturas y bajorrelieves sobre la importancia de conservar a las aves en libertad. Organizada por la artista. Centro Cultural José Martí, Mérida. 17 de mayo al 3 de junio.", False),
     ("2016", "col", "Homenaje a Egipto y su cultura", "Exposición internacional con la escultura «Identidad maya». Museo Ahmed Shawky, Giza, Egipto. 17 al 31 de marzo.", True),
@@ -500,7 +500,7 @@ PRENSA = [
 # ---------------------------------------------------------------- PENDIENTES
 # carpeta: dónde subirlo en Dropbox (dentro de @GLADYSDIAZ.COM)
 PENDIENTES = {
-    "L1": ("10.- APOYO LOGO-IMAGEN", "Logo original en vector (AI, SVG o PDF), en versión completa y solo el símbolo del rombo. Por ahora uso una copia sacada del catálogo."),
+    "L1": ("10.- APOYO LOGO-IMAGEN", "Logo original en vector (AI, SVG o PDF). Ya no urge: desde la versión 0.2 uso el logo vectorial que extraje del catálogo 2022."),
     "I1": ("01.-INICIO", "2 o 3 fotos horizontales en alta resolución (2400 px de ancho o más) de pinturas o acuarelas para el carrusel de inicio."),
     "I2": ("01.-INICIO", "Foto horizontal en alta resolución de la artista en su taller, para el encabezado de Semblanza."),
     "E1": ("03.-ESCULTURA", "«Sueño de volar»: foto en alta resolución (la actual mide 559 px)."),
@@ -534,7 +534,6 @@ POR_CONFIRMAR = {
     "C2": "Medidas de «Timidez» en resina: el catálogo dice 50 × 60 × 90 cm y el CV dice 1.20 × 0.50 × 1.20 m. Usé las del catálogo.",
     "C3": "El archivo «1,- LECTURA II.JPG» muestra la pieza de terracota, pero el catálogo llama a esa pieza «Lectura I» y a la de bronce «Lectura II». Seguí el catálogo.",
     "C4": "El catálogo da 15 × 30 × 15 cm a «Lectura I», «Lectura II», «Pensando en ti» e «Identidad maya». Parece copiado; confirmar las medidas reales.",
-    "C5": "Año de «Cultura y naturaleza del Mayab» (24 de octubre al 20 de noviembre). Puse 2025 porque el 24 de octubre cayó en viernes ese año.",
     "C6": "Año del tercer lugar en el Concurso IDEA de la Anáhuac Mayab (en el CV aparece cortado).",
     "C7": "Años de las esculturas que no tienen fecha en el catálogo.",
     "C8": "Diseño arquitectónico del Palacio de Justicia de Mérida: lo tomé de una nota de Yucatán Informa (2016). Confirmar.",
