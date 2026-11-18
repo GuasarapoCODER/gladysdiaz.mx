@@ -108,6 +108,7 @@ ICONOS = {
     "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     "cerrar": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',
     "chevron": '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>',
+    "flecha": '<svg class="flecha" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>',
     "izq": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>',
     "der": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>',
     "instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
@@ -154,14 +155,15 @@ def menu_escritorio(base, actual):
     items = []
     for m in C.MENU:
         if "href" in m:
-            act = ' class="activo"' if m["href"] == actual else ""
+            cl = " ".join(x for x in ["activo" if m["href"] == actual else "", "cta" if m["href"] == "contacto.html" else ""] if x)
+            act = f' class="{cl}"' if cl else ""
             cur = ' aria-current="page"' if m["href"] == actual else ""
             items.append(f'<li{act}><a href="{base}{m["href"]}"{cur}>{e(m["t"])}</a></li>')
         elif "sub" in m:
             hrefs = [h for _, h in m["sub"]]
             act = ' class="activo"' if actual in hrefs else ""
             links = "".join(f'<a href="{base}{h}"{" aria-current=page" if h == actual else ""}>{e(t)}</a>' for t, h in m["sub"])
-            items.append(f'<li{act}><button type="button" aria-expanded="false" aria-haspopup="true">{e(m["t"])}</button>'
+            items.append(f'<li{act}><button type="button" aria-expanded="false" aria-haspopup="true">{e(m["t"])}{ICONOS["chevron"]}</button>'
                          f'<div class="desplegable">{links}</div></li>')
         else:
             hrefs = [h for _, ls in m["grupos"] for _, h in ls]
@@ -170,7 +172,7 @@ def menu_escritorio(base, actual):
                 f'<div class="grupo"><div class="grupo-titulo">{e(g)}</div>'
                 + "".join(f'<a href="{base}{h}"{" aria-current=page" if h == actual else ""}>{e(t)}</a>' for t, h in ls)
                 + "</div>" for g, ls in m["grupos"])
-            items.append(f'<li{act}><button type="button" aria-expanded="false" aria-haspopup="true">{e(m["t"])}</button>'
+            items.append(f'<li{act}><button type="button" aria-expanded="false" aria-haspopup="true">{e(m["t"])}{ICONOS["chevron"]}</button>'
                          f'<div class="desplegable grupos">{grupos}</div></li>')
     return '<ul class="menu">' + "".join(items) + "</ul>"
 
@@ -217,7 +219,7 @@ def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_tit
     og_img = C.SITIO["dominio"] + "/" + og if og else ""
     aviso = ""
     if PREVIA:
-        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.2. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
+        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.3. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
                  f'<a href="{base}pendientes.html">Ver lista de pendientes</a></div>')
     clases = " ".join(x for x in [clase, "previa" if PREVIA else ""] if x)
     return f"""<!DOCTYPE html>
@@ -234,7 +236,7 @@ def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_tit
 <meta property="og:description" content="{e(desc)}">
 {f'<meta property="og:image" content="{og_img}">' if og_img else ''}
 <link rel="icon" href="{base}assets/marca/simbolo.svg" type="image/svg+xml">
-<link rel="preload" href="{base}assets/fuentes/montserrat-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}assets/fuentes/mona-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}assets/estilo.css">
 </head>
 <body class="{clases}">
@@ -390,25 +392,27 @@ def pagina_inicio():
             i = img({"src": d["img"], "alt": o["imgs"][0][1] if isinstance(o["imgs"][0], tuple) else o["titulo"]}, "portada")
             ley = (f'<a class="hero-titulo" href="obra/{o["slug"]}.html">{e(o["titulo"])}</a>'
                    f'<span class="hero-tecnica">{e(" · ".join(x for x in [o["tecnica"], o.get("medidas", "")] if x))}</span>'
-                   f'<a class="hero-ver" href="obra/{o["slug"]}.html">Ver la obra</a>')
+                   f'<a class="hero-ver" href="obra/{o["slug"]}.html">Ver esta pieza</a>')
             clase = "diapositiva" + (" activa" if n == 0 else "") + (" cubrir" if d["ajuste"] == "cover" else "")
             diapos.append(f'<figure class="{clase}" data-leyenda="{e(ley)}">{etiqueta_img(i, base, carga="eager" if n == 0 else "lazy")}</figure>')
         puntos.append(f'<button type="button" aria-label="Ver imagen {n + 1}"{" aria-current=true" if n == 0 else ""}></button>')
         n += 1
     primera = re.search(r'data-leyenda="([^"]*)"', diapos[0]).group(1)
-    carrusel = (f'<section class="carrusel" aria-roledescription="carrusel" aria-label="Obra destacada">'
+    carrusel = (f'<section class="hero banda-crema"><div class="envoltura hero-rejilla">'
+                f'<div class="hero-texto"><p class="antetitulo">Escultora</p><h1>Gladys Díaz</h1>'
+                f'<p class="hero-bajada">Escultora y artista plástica yucateca con más de 40 años de trayectoria. Su obra en piedra, bronce, '
+                f'terracota y resina rinde homenaje a la mujer, la infancia y el mestizaje de Yucatán; su acuarela, a las aves de la península.</p>'
+                f'<div class="botones"><a class="boton primario" href="escultura-bronce.html">Ver la obra</a><a class="boton" href="semblanza.html">Leer la semblanza</a></div></div>'
+                f'<div class="carrusel" role="group" aria-roledescription="carrusel" aria-label="Obra destacada">'
                 f'<div class="carrusel-marco">{"".join(diapos)}</div>'
                 f'<div class="hero-ficha"><div class="carrusel-leyenda" aria-live="polite">{html.unescape(primera)}</div>'
                 f'<div class="carrusel-controles"><div class="carrusel-puntos">{"".join(puntos)}</div>'
                 f'<button type="button" class="carrusel-flecha ant" aria-label="Anterior">{ICONOS["izq"]}</button>'
-                f'<button type="button" class="carrusel-flecha sig" aria-label="Siguiente">{ICONOS["der"]}</button></div></div></section>'
-                f'<div class="greca" aria-hidden="true"></div>')
+                f'<button type="button" class="carrusel-flecha sig" aria-label="Siguiente">{ICONOS["der"]}</button></div></div></div></div></section>')
     retrato = img(("D:01.-INICIO/MAMI-MIRANDA.jpg", "Gladys Díaz junto a una de sus pinturas"), "media")
     intro = (f'<section class="banda-carmin marco"><div class="envoltura"><div class="tarjeta intro-inicio">'
              f'<figure class="{"provisional" if retrato["prov"] else ""}">{etiqueta_img(retrato, base)}</figure>'
              f'<div class="intro-texto">{SIMBOLO.format(base=base)}<blockquote class="cita">{e(C.CITA)}</blockquote><p class="cita-autor">Gladys Díaz</p>'
-             f'<div class="texto"><p>Escultora y artista plástica yucateca con más de 40 años de trayectoria. Su obra en piedra, bronce, '
-             f'terracota y resina rinde homenaje a la mujer, la infancia y el mestizaje de Yucatán; su acuarela, a las aves de la península.</p></div>'
              f'<div class="botones"><a class="boton primario" href="semblanza.html">Leer la semblanza</a><a class="boton" href="exposiciones.html">Ver exposiciones</a></div></div></div></div></section>')
     accesos_def = [
         ("Escultura", "Bronce, resina, piedra y terracota", "escultura-bronce.html", ("C:c-023-029.jpg", "Identidad maya, escultura en bronce"), False),
@@ -419,7 +423,7 @@ def pagina_inicio():
     for t, sub, h, spec, cubrir in accesos_def:
         i = img(spec, "media", recortar=not cubrir)
         acc.append(f'<a class="acceso{" cubrir" if cubrir else ""}" href="{h}"><div class="marco{" provisional" if i["prov"] else ""}">{etiqueta_img(i, base)}</div>'
-                   f'<h2>{e(t)}</h2><p>{e(sub)}</p></a>')
+                   f'<h2>{e(t)}{ICONOS["flecha"]}</h2><p>{e(sub)}</p></a>')
     accesos = (f'<section class="banda-crema" aria-label="Obra"><div class="envoltura"><div class="seccion-titulo"><h2>Obra</h2>'
                f'<p>Más de cuatro décadas entre el taller de escultura, el caballete y la restauración del patrimonio.</p></div>'
                f'<div class="accesos">{"".join(acc)}</div></div></section>')
@@ -429,7 +433,7 @@ def pagina_inicio():
         ("2013–2014", "Escultura urbana en el Gran Museo del Mundo Maya", "Proyecto seleccionado por el Festival Internacional de la Cultura Maya, con piezas de gran formato en Mérida.", "exposiciones.html"),
     ]
     hitos = (f'<section class="envoltura"><div class="seccion-titulo"><h2>Trayectoria</h2></div><div class="hitos">'
-             + "".join(f'<a class="hito" href="{h}"><span class="anio">{e(a)}</span><h3>{e(t)}</h3><p>{e(d)}</p></a>' for a, t, d, h in hitos_def)
+             + "".join(f'<a class="hito" href="{h}"><span class="anio">{e(a)}</span><h3>{e(t)}</h3><p>{e(d)}</p><span class="hito-ver">Ver más{ICONOS["flecha"]}</span></a>' for a, t, d, h in hitos_def)
              + "</div></section>")
     og = img(C.CARRUSEL[0]["img"], "grande")["url"]
     jsonld = {"@context": "https://schema.org", "@type": "Person", "name": C.SITIO["nombre_completo"],
