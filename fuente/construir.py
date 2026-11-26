@@ -12,15 +12,17 @@ sys.path.insert(0, AQUI)
 import contenido as C
 
 PREVIA = "--produccion" not in sys.argv
+COMPACTO = "--compacto" in sys.argv   # menos archivos (tope de 512 del artefacto): una sola imagen por acuarela
 RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 SALIDA = os.path.join(RAIZ, "sitio", "publicado")
 DROP = "/mnt/user-data/uploads/Mamá - Sitio Web/@GLADYSDIAZ.COM"
+USB02 = "/mnt/user-data/uploads/Mamá - Sitio Web/USB 02/@GLADYSDIAZ.COM"
 ORIGEN = {"C": os.path.join(RAIZ, "catc"), "V": os.path.join(RAIZ, "cvc"),
           "P": os.path.join(RAIZ, "docx_port/word/media"), "A": os.path.join(RAIZ, "docx_aves/word/media"),
-          "D": DROP, "X": RAIZ}
+          "D": DROP, "U": USB02, "W": os.path.join(RAIZ, "usb02"), "X": RAIZ}
 Image.MAX_IMAGE_PIXELS = None
 UMBRAL_HD = 1400          # lado mayor mínimo para no marcar como provisional
-TAMANOS = {"portada": 2600, "banner": 2400, "grande": 2000, "media": 1100, "mini": 720, "pequena": 480}
+TAMANOS = {"portada": 2000, "banner": 2400, "grande": 2000, "media": 1100, "mini": 720, "pequena": 480, "unica": 1400}
 
 e = lambda s: html.escape(str(s), quote=True)
 PEND_USO = {}             # código -> set de páginas donde aparece
@@ -141,9 +143,9 @@ def etiqueta_img(i, base, clase="", carga="lazy", tamanos=None):
             f'loading="{carga}" decoding="async"{extra}{(" class=" + chr(34) + clase + chr(34)) if clase else ""}>')
 
 
-def foto(spec, base, grupo, uso="media", grande="grande", pie=True, extra_clase=""):
+def foto(spec, base, grupo, uso="media", grande=None, pie=True, extra_clase=""):
     i = img(spec, uso)
-    g = img(spec, grande)
+    g = img(spec, grande) if grande else i
     prov = " provisional" if i["prov"] else ""
     cap = f'<figcaption>{e(i["alt"])}</figcaption>' if pie and i["alt"] else ""
     return (f'<figure class="foto {extra_clase}"><button type="button" class="{prov.strip()}" data-visor="{grupo}" '
@@ -200,15 +202,16 @@ def menu_movil(base, actual):
             f'<ul class="cajon-lista">{"".join(items)}</ul></div></div>')
 
 
-def redes_html():
+def redes_html(con_nombre=False):
     out = []
-    for red, url in C.SITIO["redes"].items():
-        nombre = {"instagram": "Instagram", "facebook": "Facebook", "youtube": "YouTube"}[red]
-        if url:
-            out.append(f'<a href="{e(url)}" aria-label="{nombre}" rel="noopener">{ICONOS[red]}</a>')
-        elif PREVIA:
-            out.append(f'<span class="reservado" title="{nombre}: espacio reservado hasta que se cree la cuenta (S1)">{ICONOS[red]}</span>')
-    return '<div class="redes">' + "".join(out) + "</div>"
+    for r in C.SITIO["redes"]:
+        nombre = {"instagram": "Instagram", "facebook": "Facebook", "youtube": "YouTube"}[r["red"]]
+        texto = f'<span class="red-nombre">{e(r["nombre"])}</span>' if con_nombre else ""
+        if r["url"]:
+            out.append(f'<a href="{e(r["url"])}" aria-label="{nombre}: {e(r["nombre"])}" rel="noopener" target="_blank">{ICONOS[r["red"]]}{texto}</a>')
+        elif PREVIA or con_nombre:
+            out.append(f'<span class="reservado" title="{nombre} «{e(r["nombre"])}»: falta la dirección exacta (S1)">{ICONOS[r["red"]]}{texto}</span>')
+    return '<div class="redes' + (" con-nombre" if con_nombre else "") + '">' + "".join(out) + "</div>"
 
 
 def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_titulo_sitio=False):
@@ -219,7 +222,7 @@ def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_tit
     og_img = C.SITIO["dominio"] + "/" + og if og else ""
     aviso = ""
     if PREVIA:
-        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.3. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
+        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.4. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
                  f'<a href="{base}pendientes.html">Ver lista de pendientes</a></div>')
     clases = " ".join(x for x in [clase, "previa" if PREVIA else ""] if x)
     return f"""<!DOCTYPE html>
@@ -261,7 +264,9 @@ def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_tit
       <li><a href="{base}semblanza.html">Semblanza</a></li>
       <li><a href="{base}escultura-bronce.html">Escultura</a></li>
       <li><a href="{base}pintura-acuarela.html">Pintura</a></li>
+      <li><a href="{base}restauracion.html">Restauración</a></li>
       <li><a href="{base}exposiciones.html">Exposiciones</a></li>
+      <li><a href="{base}promotora-cultural.html">Promotora cultural</a></li>
       <li><a href="{base}contacto.html">Contacto</a></li>
     </ul>
     {redes_html()}
@@ -318,16 +323,28 @@ def pagina_categoria(cat):
     archivo = info["archivo"]
     base = ""
     tarjetas = []
+    visor = info.get("visor")
     for o in POR_CAT.get(cat, []):
         if o["imgs"]:
-            i = img(o["imgs"][0], "mini", recortar=True)
+            if visor and COMPACTO:
+                i = img(o["imgs"][0], "unica"); g = i
+            elif visor:
+                i = img(o["imgs"][0], "mini", recortar=True); g = img(o["imgs"][0], "grande")
+            else:
+                i = img(o["imgs"][0], "mini", recortar=True)
             marco = f'<div class="marco{" provisional" if i["prov"] else ""}">{etiqueta_img(i, base)}</div>'
         else:
             marco = '<div class="marco">' + pendiente(o["pend"][0], o["titulo"], "lleno", f"{info['familia']} · {info['titulo']}") + "</div>"
         marcar_pend(o.get("pend", []), f"Ficha: {o['titulo']}")
-        tarjetas.append(f'<a class="pieza" href="obra/{o["slug"]}.html">{marco}<h2>{e(o["titulo"])}</h2>'
-                        f'<p class="meta">{e(meta_obra(o))}</p></a>')
-    cab = titulo_pagina(info["familia"], info["titulo"], info["intro"], subnav_familia(info["familia"], archivo, base))
+        if visor and o["imgs"]:
+            pie = " · ".join(x for x in [o["titulo"], o.get("tecnica"), o.get("medidas"), o.get("anio")] if x)
+            tarjetas.append(f'<button type="button" class="pieza" data-visor="{cat}" data-grande="{base}{g["url"]}" data-alt="{e(pie)}" '
+                            f'aria-label="Ampliar: {e(o["titulo"])}">{marco}<h2>{e(o["titulo"])}</h2><p class="meta">{e(meta_obra(o))}</p></button>')
+        else:
+            tarjetas.append(f'<a class="pieza" href="obra/{o["slug"]}.html">{marco}<h2>{e(o["titulo"])}</h2>'
+                            f'<p class="meta">{e(meta_obra(o))}</p></a>')
+    n = len(POR_CAT.get(cat, []))
+    cab = titulo_pagina(info["familia"], f"{info['titulo']} · {n} obras", info["intro"], subnav_familia(info["familia"], archivo, base))
     cuerpo = cab + f'<section class="banda-crema"><div class="envoltura"><h2 class="oculto">Obras</h2><div class="rejilla">{"".join(tarjetas)}</div></div></section>'
     og = img(POR_CAT[cat][0]["imgs"][0], "grande")["url"] if POR_CAT.get(cat) and POR_CAT[cat][0]["imgs"] else None
     escribir(archivo, pagina(archivo, f"{info['familia']} en {info['titulo'].lower()}", cuerpo,
@@ -351,7 +368,7 @@ def pagina_obra(o):
         if len(gr) > 1:
             minis = '<ul class="miniaturas">' + "".join(
                 f'<li><button type="button" data-grande="{base}{g["url"]}" data-alt="{e(g["alt"])}"{" data-prov" if g["prov"] else ""}'
-                f'{" aria-current=true" if n == 0 else ""} aria-label="Ver imagen {n + 1}">{etiqueta_img(img(s, "pequena"), base)}</button></li>'
+                f'{" aria-current=true" if n == 0 else ""} aria-label="Ver imagen {n + 1}">{etiqueta_img(img(s, "mini", recortar=True), base)}</button></li>'
                 for n, (s, g) in enumerate(zip(o["imgs"], gr))) + "</ul>"
         figura = f'<figure class="ficha-imagen">{principal}{minis}</figure>'
     else:
@@ -409,15 +426,17 @@ def pagina_inicio():
                 f'<div class="carrusel-controles"><div class="carrusel-puntos">{"".join(puntos)}</div>'
                 f'<button type="button" class="carrusel-flecha ant" aria-label="Anterior">{ICONOS["izq"]}</button>'
                 f'<button type="button" class="carrusel-flecha sig" aria-label="Siguiente">{ICONOS["der"]}</button></div></div></div></div></section>')
-    retrato = img(("D:01.-INICIO/MAMI-MIRANDA.jpg", "Gladys Díaz junto a una de sus pinturas"), "media")
+    retrato = img(C.FOTO_INICIO, "media")
     intro = (f'<section class="banda-carmin marco"><div class="envoltura"><div class="tarjeta intro-inicio">'
              f'<figure class="{"provisional" if retrato["prov"] else ""}">{etiqueta_img(retrato, base)}</figure>'
-             f'<div class="intro-texto">{SIMBOLO.format(base=base)}<blockquote class="cita">{e(C.CITA)}</blockquote><p class="cita-autor">Gladys Díaz</p>'
+             f'<div class="intro-texto">{SIMBOLO.format(base=base)}<blockquote class="cita">{e(C.CITA)}</blockquote><p class="cita-autor">Mtra. Gladys Díaz</p>'
+             f'<p class="texto">{e(C.CITA_ESCULTURA)}</p>'
              f'<div class="botones"><a class="boton primario" href="semblanza.html">Leer la semblanza</a><a class="boton" href="exposiciones.html">Ver exposiciones</a></div></div></div></div></section>')
     accesos_def = [
-        ("Escultura", "Bronce, resina, piedra y terracota", "escultura-bronce.html", ("C:c-023-029.jpg", "Identidad maya, escultura en bronce"), False),
-        ("Pintura", "Acuarela y óleo", "pintura-acuarela.html", ("P:image6.png", "Acuarela de un tucancillo collarejo"), True),
-        ("Restauración y obra pública", "Patrimonio de Mérida, murales y escultura urbana", "restauracion-obra-publica.html", ("V:v-088-416.jpg", "Mural Hacienda Mayab"), True),
+        ("Escultura", "Bronce, resina, piedra y terracota", "escultura-bronce.html", (C.U_ESC + "ESC IDENTIDAD MAYA BRONCE/PORTADA.png", "Identidad maya, escultura en bronce"), False),
+        ("Pintura", "Acuarela y óleo", "pintura-acuarela.html", {"src": C.U_EFFY + "AVE_064 CHARA VERDE.jpg", "rot": -90, "alt": "Acuarela de una chara verde"}, True),
+        ("Restauración", "Monumentos, esculturas, exconventos y museografía", "restauracion.html", (C.U_REST + "4-REST -ESC-CRECENCIO/FOTOS PERSONALES/IMGP4078.JPG", "Restauración de la escultura de Crescencio Rejón"), True),
+        ("Obra pública y murales", "Relieves, escultura urbana y maquetas", "obra-publica.html", ("U:04.-PINTURA/PINT - MURAL ANAHUACMAYAB/IMG_7711.JPG", "Mural Hacienda Mayab"), True),
     ]
     acc = []
     for t, sub, h, spec, cubrir in accesos_def:
@@ -430,14 +449,15 @@ def pagina_inicio():
     hitos_def = [
         ("2014", "Primer lugar en escultura en la Bienal de Argentina", "II Bienal Internacional de Arte Contemporáneo, Centro Cultural Borges de Buenos Aires, con la obra «Timidez».", "premios.html"),
         ("2016", "Exposición en el Museo Ahmed Shawky de Egipto", "Su bronce «Identidad maya» viajó a Giza para la muestra internacional «Homenaje a Egipto y su cultura».", "obra/identidad-maya.html"),
-        ("2013–2014", "Escultura urbana en el Gran Museo del Mundo Maya", "Proyecto seleccionado por el Festival Internacional de la Cultura Maya, con piezas de gran formato en Mérida.", "exposiciones.html"),
+        ("1990–1991", "Restauración del Monumento a la Patria", "Responsable de la intervención de la obra de Rómulo Rozo en el Paseo de Montejo, dentro del programa «Adopte una Obra de Arte».", "restauracion.html"),
+        ("2024–2026", "Promotora cultural", "Coordina exposiciones colectivas de pintura y aves en Mérida y encabeza el colectivo Los Pinceles de la García Ginerés.", "promotora-cultural.html"),
     ]
-    hitos = (f'<section class="envoltura"><div class="seccion-titulo"><h2>Trayectoria</h2></div><div class="hitos">'
+    hitos = (f'<section class="envoltura"><div class="seccion-titulo"><h2>Trayectoria</h2><p>{e(C.SITIO["lema"])}</p></div><div class="hitos">'
              + "".join(f'<a class="hito" href="{h}"><span class="anio">{e(a)}</span><h3>{e(t)}</h3><p>{e(d)}</p><span class="hito-ver">Ver más{ICONOS["flecha"]}</span></a>' for a, t, d, h in hitos_def)
              + "</div></section>")
     og = img(C.CARRUSEL[0]["img"], "grande")["url"]
     jsonld = {"@context": "https://schema.org", "@type": "Person", "name": C.SITIO["nombre_completo"],
-              "alternateName": "Gladys Díaz", "jobTitle": "Escultora", "email": "mailto:" + C.SITIO["correo"],
+              "alternateName": "Gladys Díaz", "jobTitle": "Escultora", "email": "mailto:" + C.SITIO["correo"], "sameAs": [r["url"] for r in C.SITIO["redes"] if r["url"]],
               "address": {"@type": "PostalAddress", "addressLocality": "Mérida", "addressRegion": "Yucatán", "addressCountry": "MX"},
               "url": C.SITIO["dominio"]}
     cuerpo = carrusel + intro + accesos + hitos + f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>'
@@ -448,26 +468,30 @@ def pagina_inicio():
 def pagina_semblanza():
     base = ""
     S = C.SEMBLANZA
-    b = img({"src": S["banner"], "alt": "Gladys Díaz en su taller", "recorte": (0, 0.12, 1, 0.72)}, "banner")
+    b = img(S["banner"], "banner")
     banner = (f'<section class="banner{" provisional" if b["prov"] else ""}">{etiqueta_img(b, base, carga="eager")}'
-              f'<div class="banner-texto"><div class="envoltura"><h1>Gladys Díaz</h1><p>Semblanza</p></div></div></section><div class="greca" aria-hidden="true"></div>')
+              f'<div class="banner-texto"><div class="envoltura"><h1>Mtra. Gladys Díaz</h1><p>Semblanza</p></div></div></section><div class="greca" aria-hidden="true"></div>')
     if PREVIA:
-        marcar_pend(["I2"], "Semblanza · encabezado")
-    r = img({"src": S["retrato"], "alt": "Gladys Díaz con una de sus esculturas"}, "media")
+        marcar_pend(["I1"], "Semblanza · encabezado")
+    r = img(S["retrato"], "media")
     parrafos = "".join(f"<p>{e(p)}</p>" for p in S["parrafos"])
     sem = (f'<section class="envoltura semblanza"><figure class="enmarcada {"provisional" if r["prov"] else ""}">{etiqueta_img(r, base)}'
            f'<figcaption>{e(C.SITIO["nombre_completo"])}</figcaption></figure>'
            f'<div class="texto"><h2 class="oculto">Semblanza</h2>{parrafos}</div></section>')
     filas = "".join(f'<tr><th scope="row">{e(d)}</th><td class="anios">{e(a)}</td><td>{e(m)}</td></tr>' for d, a, m in S["formacion_arte"])
-    acad = "".join(f"<li>{e(x)}</li>" for x in S["formacion_academica"])
+    acad = "".join(f'<tr><th scope="row">{e(d)}</th><td class="anios">{e(a)}</td><td>{e(m)}</td></tr>' for d, a, m in S["formacion_academica"])
+    memb = "".join(f'<li><strong>{e(t)}</strong><span>{e(d)}</span></li>' for t, d in S["membresias"])
     formacion = (f'<section class="banda-crema"><div class="envoltura bloque"><h2>Formación</h2><div class="dos-col">'
                  f'<div><h3 class="oculto">Escuela de Bellas Artes de Yucatán</h3><p class="rotulo">Escuela de Bellas Artes de Yucatán</p>'
-                 f'<table class="tabla-formacion"><caption class="oculto">Disciplinas, años y maestros</caption><tbody>{filas}</tbody></table></div>'
-                 f'<div><p class="rotulo">Formación académica</p><ul class="lista-simple">{acad}</ul>'
-                 f'<p class="nota-menor">También estudió solfeo y ballet clásico (1967–1973, con el Mtro. Víctor Salas).</p></div></div></div></section>')
+                 f'<table class="tabla-formacion"><caption class="oculto">Disciplinas, años y maestros</caption><tbody>{filas}</tbody></table>'
+                 f'<p class="nota-menor">También estudió solfeo y ballet clásico (1967–1973, con el Mtro. Víctor Salas).</p></div>'
+                 f'<div><p class="rotulo">Formación académica</p><table class="tabla-formacion"><caption class="oculto">Estudios, años e instituciones</caption><tbody>{acad}</tbody></table>'
+                 f'<p class="rotulo" style="margin-top:28px">Asociaciones</p><ul class="lista-simple membresias">{memb}</ul></div></div></div></section>')
+    galeria = "".join(foto(s_, base, "semblanza", "media") for s_ in S["galeria"])
+    galeria = f'<section class="envoltura bloque"><h2>En el taller y en la vida</h2><div class="galeria">{galeria}</div></section>'
     peraza = (f'<section class="banda-carmin marco"><div class="envoltura"><h2 class="oculto">Sobre su obra</h2><blockquote class="testimonio">{e(S["texto_peraza"])}'
               f'<footer class="testimonio-autor">Escultor Jesús Peraza, presentación del Catálogo 2022</footer></blockquote></div></section>')
-    cuerpo = banner + sem + formacion + peraza
+    cuerpo = banner + sem + formacion + galeria + peraza
     escribir("semblanza.html", pagina("semblanza.html", "Semblanza", cuerpo,
                                       "Semblanza de Gladys Ruby Díaz Negrón, escultora y artista plástica de Mérida, Yucatán, con más de 40 años de trayectoria.",
                                       img(S["retrato"], "grande")["url"]))
@@ -486,7 +510,7 @@ def pagina_exposiciones():
                + "".join(f'<button type="button" data-filtro="{k}" aria-pressed="{"true" if k == "todas" else "false"}">{t}</button>'
                          for k, t in [("todas", "Todas"), ("ind", "Individuales"), ("cur", "Organizadas por ella"), ("col", "Colectivas"), ("intl", "Internacionales")])
                + "</div>")
-    cab = titulo_pagina("Exposiciones", "Más de 100 exposiciones desde 1987",
+    cab = titulo_pagina("Exposiciones", "Más de 100 exposiciones desde 1987, en México, Argentina, Uruguay y Egipto",
                         "Exposiciones individuales y colectivas en Mérida, la Ciudad de México, Argentina, Uruguay y Egipto, y muestras recientes de acuarela organizadas por la artista.",
                         filtros)
     lista = f'<section class="envoltura"><h2 class="oculto">Cronología</h2><ol class="cronologia">{"".join(items)}</ol></section>'
@@ -517,11 +541,10 @@ def pagina_publicaciones():
     base = ""
     L = C.LIBRO
     p = img(L["portada"], "media")
-    marcar_pend(["B1"], "Publicaciones")
     libro = (f'<section class="envoltura bloque sin-linea"><div class="libro"><figure class="portada {"provisional" if p["prov"] else ""}">{etiqueta_img(p, base)}</figure>'
              f'<div><p class="bajada" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--piedra);margin:0">Libro</p>'
              f'<h2>{e(L["titulo"])}</h2><p class="anio-p">{e(L["anio"])} · Autora: {e(C.SITIO["nombre_completo"])}</p><p>{e(L["texto"])}</p>'
-             f'<div class="galeria" style="max-width:320px;margin-top:24px">{foto(L["foto"], base, "libro", "media")}</div></div></div></section>')
+             f'<div class="galeria" style="max-width:640px;margin-top:24px">{foto(L["portada_completa"], base, "libro", "media")}{foto(L["foto"], base, "libro", "media")}</div></div></div></section>')
     cp = img(("X:catalogo_portada-01.jpg", "Portada del Catálogo 2022 de Gladys Díaz"), "media")
     boton = ('<span class="boton desactivado" title="El PDF ligero se agrega al publicar el sitio">Descargar catálogo (PDF)</span>'
              if PREVIA else '<a class="boton" href="assets/docs/catalogo-gladys-diaz-2022.pdf">Descargar catálogo (PDF)</a>')
@@ -543,37 +566,105 @@ def pagina_obra_publica():
         if p["imgs"]:
             fotos = "".join(foto(s, base, f"op{k}", "media") for s in p["imgs"])
         else:
-            fotos = pendiente(p["pend"][0], p["titulo"], "ancho", "Restauración y obra pública")
-        marcar_pend(p.get("pend", []), "Restauración y obra pública")
+            fotos = pendiente(p["pend"][0], p["titulo"], "ancho", "Obra pública y murales")
+        marcar_pend(p.get("pend", []), "Obra pública y murales")
         filas.append(f'<article class="proyecto"><div class="proyecto-fotos">{fotos}</div><div>'
                      f'<p class="tipo">{e(p["tipo"])}</p><h2>{e(p["titulo"])}</h2>'
                      + (f'<p class="anio-p">{e(p["anio"])}</p>' if p["anio"] else "")
                      + f'<p class="desc">{e(p["texto"])}</p></div></article>')
-    cuerpo = (titulo_pagina("Restauración y obra pública", "Obra",
-                            "Restauración del patrimonio escultórico de Mérida, réplicas arqueológicas, murales en relieve y escultura para el espacio público.",
-                            subnav_obra_publica())
+    cuerpo = (titulo_pagina("Obra pública y murales", "Patrimonio",
+                            "Relieves, escultura urbana, réplicas arqueológicas y maquetas para espacios públicos e instituciones.",
+                            subnav_patrimonio("obra-publica.html"))
               + f'<section class="envoltura">{"".join(filas)}</section>')
-    escribir("restauracion-obra-publica.html", pagina("restauracion-obra-publica.html", "Restauración y obra pública", cuerpo,
-                                                      "Restauraciones, réplicas, murales y escultura urbana de Gladys Díaz en Mérida, Yucatán."))
+    escribir("obra-publica.html", pagina("obra-publica.html", "Obra pública y murales", cuerpo,
+                                         "Murales en relieve, escultura urbana, réplicas y maquetas de Gladys Díaz en Mérida, Yucatán."))
+    escribir("restauracion-obra-publica.html", '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=restauracion.html">'
+             '<link rel="canonical" href="' + C.SITIO["dominio"] + '/restauracion"><title>Restauración</title></head><body><a href="restauracion.html">Restauración</a></body></html>')
 
 
-def subnav_obra_publica():
+def subnav_patrimonio(actual):
     return ('<ul class="subnav"><li><a href="escultura-bronce.html">Escultura</a></li><li><a href="pintura-acuarela.html">Pintura</a></li>'
-            '<li><a href="restauracion-obra-publica.html" aria-current="page">Restauración y obra pública</a></li></ul>')
+            + "".join(f'<li><a href="{h}"{" aria-current=page" if h == actual else ""}>{t}</a></li>' for t, h in [("Restauración", "restauracion.html"), ("Obra pública y murales", "obra-publica.html")])
+            + '</ul>')
+
+
+def bloque_fotos(lista, base, grupo, rotulo):
+    if not lista:
+        return ""
+    return (f'<div class="fase-col"><p class="tipo">{rotulo}</p><div class="fase-fotos">'
+            + "".join(foto(s, base, grupo, "media") for s in lista) + "</div></div>")
+
+
+def pagina_restauracion():
+    base = ""
+    filas = []
+    for k, p in enumerate(C.RESTAURACION):
+        gr = f"rs{k}"
+        if p.get("imgs"):
+            fotos = "".join(foto(s, base, gr, "media") for s in p["imgs"])
+        elif p.get("antes") or p.get("despues"):
+            fotos = ""
+        else:
+            fotos = pendiente(p["pend"][0], p["titulo"], "ancho", "Restauración")
+        marcar_pend(p.get("pend", []), f"Restauración: {p['titulo']}")
+        fases = (bloque_fotos(p.get("antes"), base, gr, "Antes") + bloque_fotos(p.get("durante"), base, gr, "Durante")
+                 + bloque_fotos(p.get("despues"), base, gr, "Después"))
+        if fases:
+            fases = f'<div class="fase proceso">{fases}</div>'
+        pares = ""
+        if p.get("pares"):
+            pares = ('<div class="fase"><p class="tipo">Antes y después</p><div class="fase-fotos pares">'
+                     + "".join(foto(s, base, gr, "media") for s in p["pares"]) + "</div></div>")
+        prensa = ""
+        if p.get("prensa"):
+            prensa = ('<div class="fase"><p class="tipo">En la prensa</p><div class="fase-fotos carteles">'
+                      + "".join(foto(s, base, gr, "media") for s in p["prensa"]) + "</div></div>")
+        extra = fases + pares + prensa
+        filas.append(f'<article class="proyecto{" solo-texto" if not fotos else ""}" id="{p["slug"]}">'
+                     + (f'<div class="proyecto-fotos">{fotos}</div>' if fotos else "")
+                     + f'<div><p class="tipo">{e(p["tipo"])}</p><h2>{e(p["titulo"])}</h2>'
+                     + f'<p class="anio-p">{e(" · ".join(x for x in [p.get("anio"), p.get("lugar")] if x))}</p>'
+                     + f'<p class="desc">{e(p["texto"])}</p></div>'
+                     + (f'<div class="fases">{extra}</div>' if extra else "")
+                     + '</article>')
+    indice = '<ul class="subnav indice">' + "".join(f'<li><a href="#{p["slug"]}">{e(p["titulo"])}</a></li>' for p in C.RESTAURACION) + "</ul>"
+    cuerpo = (titulo_pagina("Restauración", "Patrimonio",
+                            "Treinta años de intervenciones en el patrimonio de Yucatán: monumentos, esculturas, exconventos, vitrales, imaginería, piezas arqueológicas y museografía.",
+                            subnav_patrimonio("restauracion.html"))
+              + f'<div class="envoltura indice-caja">{indice}</div><section class="envoltura">{"".join(filas)}</section>')
+    escribir("restauracion.html", pagina("restauracion.html", "Restauración", cuerpo,
+                                         "Restauración del patrimonio de Yucatán por Gladys Díaz: Monumento a la Patria, exconventos, esculturas del Tribunal, vitrales y museografía."))
+
+
+def pagina_promotora():
+    base = ""
+    P = C.PROMOTORA
+    filas = []
+    for k, p in enumerate(P["proyectos"]):
+        fotos = "".join(foto(s, base, f"pc{k}", "media") for s in p["imgs"])
+        filas.append(f'<article class="proyecto"><div class="proyecto-fotos carteles">{fotos}</div><div>'
+                     f'<p class="tipo">{e(p["tipo"])}</p><h2>{e(p["titulo"])}</h2><p class="anio-p">{e(p["anio"])}</p>'
+                     f'<p class="desc">{e(p["texto"])}</p></div></article>')
+    cuerpo = (titulo_pagina("Promotora cultural", "Exposiciones colectivas y colectivos", P["intro"])
+              + f'<section class="envoltura">{"".join(filas)}</section>')
+    escribir("promotora-cultural.html", pagina("promotora-cultural.html", "Promotora cultural", cuerpo,
+                                               "Exposiciones colectivas coordinadas por Gladys Díaz en Mérida: Los Pinceles de la García Ginerés, Nido y vuelo, Alas de libertad y Aves rapaces."))
 
 
 def pagina_arquitectura():
     base = ""
     A = C.ARQUITECTURA
     intro = "".join(f"<p>{e(p)}</p>" for p in A["intro"])
-    marcar_pend(["A1", "A2"], "Arquitectura y conservación")
+    marcar_pend(["A2"], "Arquitectura y conservación")
     conf = "".join(f'<li data-tipos="a"><div class="anio">{e(a)}</div><div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>' for a, t, d in A["conferencias"])
     cur = "".join(f'<li data-tipos="a"><div class="anio">{e(a)}</div><div><h3>{e(t)}</h3>{f"<p>{e(d)}</p>" if d else ""}</div></li>' for a, t, d in A["cursos"])
     fotos = "".join(foto(s, base, "arq", "media") for s in A["imgs"])
-    palacio = pendiente("A1", "Palacio de Justicia de Mérida", "ancho", "Arquitectura y conservación")
+    tsj = "".join(foto(s, base, "tsj", "media") for s in A["tsj"])
+    proy = "".join(f'<li data-tipos="a"><div class="anio">{e(a)}</div><div><h3>{e(t)}</h3><p>{e(d)}</p></div></li>' for a, t, d in A["proyectos"])
     cuerpo = (titulo_pagina("Arquitectura y conservación", "La piedra de Yucatán, entre la arquitectura y la escultura")
-              + f'<section class="envoltura semblanza"><div>{palacio}</div><div class="texto">{intro}'
-              + f'<p><a href="restauracion-obra-publica.html">Ver trabajos de restauración y obra pública</a></p></div></section>'
+              + f'<section class="envoltura semblanza"><div class="galeria-vertical">{tsj}</div><div class="texto">{intro}'
+              + f'<p><a href="restauracion.html">Ver trabajos de restauración</a> · <a href="obra-publica.html">Ver obra pública y murales</a></p></div></section>'
+              + f'<section class="envoltura bloque"><h2>Proyectos arquitectónicos</h2><ol class="cronologia">{proy}</ol></section>'
               + f'<section class="envoltura bloque"><h2>Conferencias y talleres</h2><ol class="cronologia">{conf}</ol></section>'
               + f'<section class="envoltura bloque"><h2>Cursos de especialización</h2><ol class="cronologia">{cur}</ol></section>'
               + f'<section class="banda-crema"><div class="envoltura bloque"><h2>Galería</h2><div class="galeria">{fotos}</div></div></section>')
@@ -589,7 +680,7 @@ def pagina_docencia():
         fotos = "".join(foto(s, base, f"doc{k}", "media") for s in imgs)
         filas.append(f'<article class="proyecto"><div class="proyecto-fotos">{fotos}</div><div><h2>{e(t)}</h2><p class="desc">{e(txt)}</p></div></article>')
     marcar_pend(["D1"], "Docencia y talleres")
-    cuerpo = (titulo_pagina("Docencia y talleres", "Formación de públicos", D["intro"])
+    cuerpo = (titulo_pagina("Docencia y talleres", "Catedrática, tallerista y formadora de públicos", D["intro"])
               + f'<section class="envoltura">{"".join(filas)}</section>')
     escribir("docencia.html", pagina("docencia.html", "Docencia y talleres", cuerpo,
                                      "Talleres de acuarela, dibujo y pintura de Gladys Díaz para niños, jóvenes y adultos en Mérida."))
@@ -620,7 +711,7 @@ def pagina_contacto():
               + f'<section class="banda-carmin marco"><div class="envoltura"><div class="tarjeta contacto">{SIMBOLO.format(base="")}<a class="correo" href="mailto:{co}">{co}</a>'
               + f'<div class="botones" style="justify-content:center"><button type="button" class="boton primario" data-copiar="{co}">Copiar correo</button></div>'
               + '<span class="aviso-copia" aria-live="polite"></span>'
-              + f'<p class="ciudad">{e(C.SITIO["ciudad"])}</p>{redes_html()}</div></div></section>')
+              + f'<p class="ciudad">{e(C.SITIO["ciudad"])}</p>{redes_html(con_nombre=True)}</div></div></section>')
     escribir("contacto.html", pagina("contacto.html", "Contacto", cuerpo, "Contacto de Gladys Díaz, escultora en Mérida, Yucatán."))
 
 
@@ -657,9 +748,9 @@ def extras():
     shutil.copy(os.path.join(AQUI, "sitio.js"), os.path.join(SALIDA, "assets", "sitio.js"))
     shutil.copytree(os.path.join(AQUI, "fuentes"), os.path.join(SALIDA, "assets", "fuentes"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(AQUI, "marca"), os.path.join(SALIDA, "assets", "marca"), dirs_exist_ok=True)
-    paginas = ["", "semblanza", "exposiciones", "premios", "publicaciones", "restauracion-obra-publica",
+    paginas = ["", "semblanza", "exposiciones", "premios", "publicaciones", "promotora-cultural", "restauracion", "obra-publica",
                "arquitectura-conservacion", "docencia", "prensa", "contacto"] + \
-              [C.CATEGORIAS[c]["archivo"].replace(".html", "") for c in C.CATEGORIAS] + [f"obra/{o['slug']}" for o in OBRAS if o["imgs"]]
+              [C.CATEGORIAS[c]["archivo"].replace(".html", "") for c in C.CATEGORIAS] + [f"obra/{o['slug']}" for o in OBRAS if o["imgs"] and not C.CATEGORIAS[o["cat"]].get("visor")]
     url = "\n".join(f"  <url><loc>{C.SITIO['dominio']}/{p}</loc></url>" for p in paginas)
     escribir("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{url}\n</urlset>\n')
     escribir("robots.txt", ("User-agent: *\nDisallow: /\n" if PREVIA else f"User-agent: *\nAllow: /\n\nSitemap: {C.SITIO['dominio']}/sitemap.xml\n"))
@@ -680,9 +771,10 @@ if __name__ == "__main__":
     for cat in C.CATEGORIAS:
         pagina_categoria(cat)
     for o in OBRAS:
-        pagina_obra(o)
+        if not C.CATEGORIAS[o["cat"]].get("visor"):
+            pagina_obra(o)
     pagina_semblanza(); pagina_exposiciones(); pagina_premios(); pagina_publicaciones()
-    pagina_obra_publica(); pagina_arquitectura(); pagina_docencia(); pagina_prensa(); pagina_contacto(); pagina_404()
+    pagina_obra_publica(); pagina_restauracion(); pagina_promotora(); pagina_arquitectura(); pagina_docencia(); pagina_prensa(); pagina_contacto(); pagina_404()
     pagina_pendientes()
     total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(SALIDA) for f in fs)
     nfiles = sum(len(fs) for _, _, fs in os.walk(SALIDA))
