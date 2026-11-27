@@ -10,3 +10,4 @@ Sitio estático (HTML, CSS y JS sin dependencias) generado con Python a partir d
 
 Hosting previsto: GitHub Pages, con el dominio gladysdiaz.mx apuntado desde Wix (registros A y CNAME).
 - Prefijo `PP` = `W:ppt_icomos/`: imágenes extraídas de «R-RESTAURACIONES/ANEXOS DE IMAGENES/ICOMOS 1945 AÑO DE CAMBIOS- COREA.pptx» (copia en `derivados/`). `derivados/aves/AVE_066_tapacaminos.jpg` sale de la página 67 de «Archivo Aves.pdf».
+- `BM` = `W:bienes/`: fotos extraídas de los tres .ppt de «4-REST- BIENES MUEBLES» (copia en `derivados/bienes/`).

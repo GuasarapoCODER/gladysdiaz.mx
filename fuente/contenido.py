@@ -79,6 +79,7 @@ U_REST = "U:R-RESTAURACIONES/"
 U_PROM = "U:PROMOTORA CULTURAL/"
 U_INV = "U:INVITACIONES/"
 PP = "W:ppt_icomos/"   # imágenes extraídas de la presentación ICOMOS (R-RESTAURACIONES/ANEXOS DE IMAGENES)
+BM = "W:bienes/"   # fotos extraídas de los .ppt de R-RESTAURACIONES/4-REST- BIENES MUEBLES
 
 # ---------------------------------------------------------------- OBRAS
 # pend: lista de claves de PENDIENTES que afectan a la obra
@@ -810,11 +811,30 @@ RESTAURACION = [
      "despues": [(PP + "s23_image59.png", "Después: vitral restaurado"), (PP + "s23_image56.png", "Después: vitral en su vano"),
                  ("W:emf/Imagen25.png", "Después: vitral restaurado"), (U_REST + "5-REST VITRALES-SAN SEBAS-3A ORDEN/1 DESPUES.png", "Después: vitral de San Sebastián")],
      "pend": ["R11"]},
-    {"slug": "bienes-muebles", "titulo": "Bienes muebles: imaginería religiosa", "anio": "1994–2002", "tipo": "Restauración de escultura policromada",
+    {"slug": "bienes-muebles", "titulo": "Bienes muebles: imaginería religiosa", "anio": "1994–2008", "tipo": "Restauración de escultura policromada",
      "lugar": "Peba, Acanceh y Tecantó, Yucatán",
-     "texto": "Restauración de esculturas policromadas de las iglesias de Peba, Acanceh y Tecantó para el Centro INAH Yucatán, entre ellas una "
-              "Virgen Dolorosa, un Niño Dios y la escultura de Santiago (el caballo y el moro).",
-     "imgs": [("W:emf/Imagen19b.png", "Restauración de esculturas policromadas")],
+     "texto": "Restauración de esculturas policromadas de las iglesias de Peba, Acanceh y Tecantó para el Centro INAH Yucatán (1994–2002). "
+              "En 2008 restauró tres piezas más, con registro completo del estado de conservación y del proceso: "
+              "la Virgen «La Dolorosa» de Peba (57 cm, con peana de 36 × 25 × 11 cm), que tenía tres capas de policromía de intervenciones anteriores, "
+              "el antebrazo original perdido y manos de plástico; un Niño Dios de 25 cm con cinco capas de policromía, fisuras y fracturas resanadas antes "
+              "con materiales ajenos y dedos faltantes, en el que se retiró el esmalte que cubría la encarnación original y se rescató el sello de fabricación; "
+              "y un Santiago con su caballo y el moro, con repintes, craquelado, falanges, patas y una oreja faltantes.",
+     "imgs": [(BM + "PEBA-VIRG-DOLOROSA_s10_image20.jpeg", "La Virgen Dolorosa de Peba restaurada y vestida"),
+              (BM + "NINO_DIOS_s01_image3.jpeg", "El Niño Dios antes de la restauración"),
+              (BM + "MORO-CABALLO_s08_image24.jpeg", "Caballo: patas reintegradas"),
+              (BM + "MORO-CABALLO_s02_image5.jpeg", "El moro antes de la restauración")],
+     "antes": [(BM + "PEBA-VIRG-DOLOROSA_s05_image10.jpeg", "Virgen Dolorosa: antebrazo original perdido y manos añadidas"),
+               (BM + "PEBA-VIRG-DOLOROSA_s12_image24.jpeg", "Peana con repintes y separada en dos cuerpos"),
+               (BM + "NINO_DIOS_s02_image4.jpeg", "Niño Dios: policromía escamada en el rostro"),
+               (BM + "NINO_DIOS_s07_image21.jpeg", "Niño Dios: pie con dedos faltantes"),
+               (BM + "MORO-CABALLO_s07_image20.jpeg", "Caballo: patas desprendidas")],
+     "durante": [(BM + "PEBA-VIRG-DOLOROSA_s08_image15.jpeg", "Virgen Dolorosa: reintegración de brazos"),
+                 (BM + "NINO_DIOS_s08_image22.jpeg", "Niño Dios: retiro del esmalte que cubría la encarnación"),
+                 (BM + "NINO_DIOS_s09_image27.jpeg", "Niño Dios: rescate del sello de fabricación")],
+     "despues": [(BM + "PEBA-VIRG-DOLOROSA_s11_image23.jpeg", "Virgen Dolorosa restaurada"),
+                 (BM + "PEBA-VIRG-DOLOROSA_s12_image25.jpeg", "Peana restaurada"),
+                 (BM + "NINO_DIOS_s02_image5.jpeg", "Niño Dios: rostro con la encarnación recuperada"),
+                 (BM + "MORO-CABALLO_s05_image15.jpeg", "Caballo restaurado")],
      "pend": ["R12"]},
     {"slug": "prehispanico", "titulo": "Cerámica y máscara prehispánicas", "anio": "1994–2002", "tipo": "Restauración arqueológica",
      "lugar": "Centro INAH Yucatán",
@@ -1085,7 +1105,7 @@ PENDIENTES = {
     "R9": ("R-RESTAURACIONES", "Monumento a Felipe Carrillo Puerto: la carpeta «1- REST CARRILLO PUERTO» tiene un nombre con «~» que no se puede leer; renombrarla y subir las fotos."),
     "R10": ("R-RESTAURACIONES", "Minervas del Ateneo: fotos en alta resolución."),
     "R11": ("R-RESTAURACIONES", "Vitrales: fotos en alta resolución del antes y el después, y confirmar el año (2004)."),
-    "R12": ("R-RESTAURACIONES", "Bienes muebles (Virgen Dolorosa, Niño Dios, caballo y moro): las fotos están en archivos .ppt; exportarlas como JPG."),
+    "R12": ("R-RESTAURACIONES", "Bienes muebles: ¿a quién pertenecen la Virgen Dolorosa, el Niño Dios y el Santiago con caballo y moro restaurados en 2008? Fotos de las esculturas de Acanceh y Tecantó (1994–2002)."),
     "R13": ("R-RESTAURACIONES", "Máscara de jade de Calakmul y cerámica de Dzibilchaltún: fotos en alta resolución."),
     "R14": ("R-RESTAURACIONES", "Óleos del Teatro Peón Contreras: fotos en alta resolución y títulos de las obras restauradas."),
     "R15": ("R-RESTAURACIONES", "Museo Coreano: confirmar el alcance exacto del trabajo (museografía, restauración, dirección de obra) y quién lo encargó."),
