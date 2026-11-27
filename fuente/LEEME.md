@@ -9,9 +9,4 @@ Sitio estático (HTML, CSS y JS sin dependencias) generado con Python a partir d
 - `preparar.sh`: vuelve a extraer las imágenes del catálogo, el CV y los docx desde la carpeta de Dropbox.
 
 Hosting previsto: GitHub Pages, con el dominio gladysdiaz.mx apuntado desde Wix (registros A y CNAME).
-
-## v0.4 (26-11-2026)
-- Prefijo `U:` = carpeta «USB 02/@GLADYSDIAZ.COM»; prefijo `W:` = `work/usb02` (recortes de los EMF de restauración; copia en `fuente/derivados/`).
-- Las acuarelas se abren en el visor desde la página de categoría (`"visor": True` en CATEGORIAS); no tienen ficha propia.
-- `--compacto`: una sola imagen de 1400 px por acuarela, para no pasar del tope de 512 archivos del artefacto de claude.ai. GitHub Pages lleva la versión completa.
-- Giro de los escaneos: `"rot": -90` = sentido de las manecillas (PIL gira al revés).
+- Prefijo `PP` = `W:ppt_icomos/`: imágenes extraídas de «R-RESTAURACIONES/ANEXOS DE IMAGENES/ICOMOS 1945 AÑO DE CAMBIOS- COREA.pptx» (copia en `derivados/`). `derivados/aves/AVE_066_tapacaminos.jpg` sale de la página 67 de «Archivo Aves.pdf».

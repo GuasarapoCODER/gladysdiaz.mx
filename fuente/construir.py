@@ -4,7 +4,7 @@
 Uso:  python3 construir.py            -> vista previa (marca provisionales y pendientes)
       python3 construir.py --produccion -> versión para publicar (oculta lo pendiente)
 """
-import os, sys, re, html, shutil, json, unicodedata
+import os, re, sys, html, shutil, json, unicodedata
 from PIL import Image, ImageOps, ImageChops
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -718,7 +718,12 @@ def pagina_contacto():
 def pagina_404():
     cuerpo = (titulo_pagina("Página no encontrada", "", "La dirección no existe o cambió. Puedes volver al inicio o recorrer la obra desde el menú.")
               + '<div class="envoltura botones" style="justify-content:center;padding-bottom:120px"><a class="boton primario" href="/">Ir al inicio</a></div>')
-    escribir("404.html", pagina("404.html", "Página no encontrada", cuerpo))
+    # GitHub Pages sirve 404.html para cualquier ruta: los enlaces relativos fallan en subcarpetas, así que se usa una base absoluta.
+    raiz = "/gladysdiaz.mx/" if PREVIA else "/"
+    h = pagina("404.html", "Página no encontrada", cuerpo)
+    h = h.replace('href="assets/', f'href="{raiz}assets/').replace('src="assets/', f'src="{raiz}assets/').replace('href="/"', f'href="{raiz}"')
+    h = re.sub(r'href="(?!https?:|mailto:|#|/)', f'href="{raiz}', h)
+    escribir("404.html", h)
 
 
 def pagina_pendientes():
