@@ -6,6 +6,8 @@ Uso:  python3 construir.py            -> vista previa (marca provisionales y pen
 """
 import os, re, sys, html, shutil, json, unicodedata
 from PIL import Image, ImageOps, ImageChops
+import pillow_heif
+pillow_heif.register_heif_opener()   # fotos HEIC de iPhone (USB 03)
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
@@ -19,7 +21,7 @@ DROP = "/mnt/user-data/uploads/Mamá - Sitio Web/@GLADYSDIAZ.COM"
 USB02 = "/mnt/user-data/uploads/Mamá - Sitio Web/USB 02/@GLADYSDIAZ.COM"
 ORIGEN = {"C": os.path.join(RAIZ, "catc"), "V": os.path.join(RAIZ, "cvc"),
           "P": os.path.join(RAIZ, "docx_port/word/media"), "A": os.path.join(RAIZ, "docx_aves/word/media"),
-          "D": DROP, "U": USB02, "W": os.path.join(RAIZ, "usb02"), "X": RAIZ}
+          "D": DROP, "U": USB02, "T": os.path.join(os.path.dirname(USB02), "..", "USB 03"), "W": os.path.join(RAIZ, "usb02"), "X": RAIZ}
 Image.MAX_IMAGE_PIXELS = None
 UMBRAL_HD = 1400          # lado mayor mínimo para no marcar como provisional
 TAMANOS = {"portada": 2000, "banner": 2400, "grande": 2000, "media": 1100, "mini": 720, "pequena": 480, "unica": 1400}
@@ -222,7 +224,7 @@ def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_tit
     og_img = C.SITIO["dominio"] + "/" + og if og else ""
     aviso = ""
     if PREVIA:
-        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.4. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
+        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.5. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
                  f'<a href="{base}pendientes.html">Ver lista de pendientes</a></div>')
     clases = " ".join(x for x in [clase, "previa" if PREVIA else ""] if x)
     return f"""<!DOCTYPE html>
