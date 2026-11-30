@@ -79,6 +79,7 @@ U_REST = "U:R-RESTAURACIONES/"
 U_PROM = "U:PROMOTORA CULTURAL/"
 U_INV = "U:INVITACIONES/"
 PP = "W:ppt_icomos/"   # imágenes extraídas de la presentación ICOMOS (R-RESTAURACIONES/ANEXOS DE IMAGENES)
+from usb04_idx import K4   # archivos del USB 04
 from usb03_idx import K   # archivos del USB 03, por número de hoja de contacto
 N3 = "W:usb03/"       # derivados del USB 03 (imágenes de documentos, escaneos reducidos)
 BM = "W:bienes/"   # fotos extraídas de los .ppt de R-RESTAURACIONES/4-REST- BIENES MUEBLES
@@ -221,7 +222,9 @@ OBRAS = [
               (U_ESC + "DEJAMEQUE...LAS 2/IMG_20220704_152945.jpg", "La niña que lee"),
               (U_ESC + "DEJAMEQUE...LAS 2/4.jpg", "La niña que escucha, vista posterior"),
               (U_ESC + "A-DEJAME QUE TE CUENTE.JPG", "Déjame que te cuente, versión con vestidos claros"),
-              (U_ESC + "ESC-DEJAME QUE TE CUNTE/DEJAME QUE TE CUENTE. Jose Marti.jpg", "La pieza en el Centro Cultural José Martí")]},
+              (U_ESC + "ESC-DEJAME QUE TE CUNTE/DEJAME QUE TE CUENTE. Jose Marti.jpg", "La pieza en el Centro Cultural José Martí"),
+              (K4[76], "Las dos piezas de Déjame que te cuente sobre su base"),
+              (K4[102], "La niña que lee")]},
     {"slug": "dejame-que-te-cuente-verde", "titulo": "Déjame que te cuente (pátina verde)", "cat": "bronce",
      "tecnica": "Bronce patinado en verdes, pequeño formato", "medidas": "10 × 11 × 10 cm", "anio": "",
      "imgs": [(U_ESC + "ESC-OAXAQUEÑITA/11.- DEJAME QUE TE CUENTE.jpg", "Niña que lee, bronce con pátina verde"),
@@ -345,7 +348,8 @@ OBRAS = [
      "frase": "Una mujer recostada, con hipil, sostiene un quetzal.",
      "imgs": [(K[111], "Y te encontré, óleo de una mujer recostada con un quetzal"),
               ("U:05.-EXPOSICIONES/EXPOSICION 2025/Y TE ENCONTRE.png", "La artista frente a Y te encontré en la exposición"),
-              (K[113], "La artista con la obra en la exposición Manuel Lizama, legado vivo, 2025")]},
+              (K[113], "La artista con la obra en la exposición Manuel Lizama, legado vivo, 2025"),
+              (K4[54], "La artista con Y te encontré en la exposición")]},
     {"slug": "a-la-sombra", "titulo": "A la sombra", "cat": "oleo", "tecnica": "Óleo sobre tela", "medidas": "70 × 100 cm", "anio": "2025",
      "frase": "Especie: caracara (Caracara plancus).",
      "imgs": [("U:04.-PINTURA/PINT- CARA CARA/CARA CARA.jpeg", "Óleo de un caracara posado sobre una rama")], "pend": ["P2"]},
@@ -358,10 +362,12 @@ OBRAS = [
      "nota": "El edificio albergó al Instituto Literario del Estado, fundado en 1867, y desde 1922 fue la preparatoria de la Universidad Nacional del Sureste. "
              "La pintura recrea la sobriedad del inmueble antes de su reconstrucción: largos muros, vanos sencillos y una escala todavía cercana a su pasado decimonónico. "
              "Forma pareja con «2026 · Permanencia y transformación» y se presentó en «Arquitectura en la memoria: recuerdos en pinceladas» (Centro Cultural José Martí, 2026).",
-     "imgs": [{"src": K[188], "recorte": (0.075, 0.0, 0.985, 0.985), "alt": "Óleo del antiguo Instituto Literario de Yucatán en 1930, con banderas en los balcones"},
+     "imgs": [(K4[145], "Óleo del antiguo Instituto Literario de Yucatán en 1930, vista frontal"),
+              {"src": K[188], "recorte": (0.075, 0.0, 0.985, 0.985), "alt": "Óleo del antiguo Instituto Literario de Yucatán en 1930, con banderas en los balcones"},
               (K[196], "La artista con la pintura"),
               (K[193], "La pintura en la sala, junto a la fotografía histórica del edificio"),
-              (K[192], "Con integrantes del colectivo en la inauguración")]},
+              (K[192], "Con integrantes del colectivo en la inauguración"),
+              (K4[146], "La artista con el óleo terminado")]},
     {"slug": "uady-2026", "titulo": "2026 · Permanencia y transformación", "cat": "oleo", "tecnica": "Óleo sobre lienzo", "medidas": "100 × 110 cm", "anio": "2026",
      "frase": "El Edificio Central de la Universidad Autónoma de Yucatán, sin tránsito, para devolver el protagonismo a su arquitectura.",
      "nota": "Entre 1938 y 1941 el edificio fue reconstruido y ampliado bajo la dirección del arquitecto Carlos Castillo Montes de Oca; de esa intervención vienen "
@@ -370,18 +376,28 @@ OBRAS = [
      "imgs": [(N3 + "image2.jpeg", "Óleo del Edificio Central de la UADY en 2026, visto desde la esquina")],
      "pend": ["P7"]},
     {"slug": "nina-con-colibri", "titulo": "Niña con colibrí", "cat": "oleo", "tecnica": "Óleo sobre tela", "medidas": "", "anio": "2025",
-     "imgs": [("U:04.-PINTURA/PINTURA -/Imagen de WhatsApp 2025-10-10 a las 09.21.02_26c8a7c7.jpg", "Óleo de una niña con vestido blanco que corre tras un colibrí")],
+     "imgs": [(K4[65], "Óleo de una niña con vestido blanco que corre tras un colibrí"),
+              ("U:04.-PINTURA/PINTURA -/Imagen de WhatsApp 2025-10-10 a las 09.21.02_26c8a7c7.jpg", "Óleo de una niña con vestido blanco que corre tras un colibrí"),
+              (K4[45], "El óleo enmarcado"),
+              (K4[91], "La artista junto a la obra")],
      "pend": ["P8"]},
     {"slug": "garza-en-yute", "titulo": "Garza (serie Nido y vuelo)", "cat": "oleo", "tecnica": "Pintura sobre yute", "medidas": "", "anio": "2025",
      "frase": "Una garza con las alas abiertas protege su nido.",
      "nota": "Imagen de la exposición «Nido y vuelo: la maternidad de las aves desde la perspectiva femenina» (2025).",
      "imgs": [("U:04.-PINTURA/PINTURA-NIDO Y VUELO/c3b31720-4700-491a-a092-e3f19987d8f6.jpg", "Garza con las alas abiertas pintada sobre yute")],
      "pend": ["P8"]},
+    {"slug": "caracara", "titulo": "Caracara (título por confirmar)", "cat": "oleo", "tecnica": "Óleo sobre tela", "medidas": "", "anio": "",
+     "frase": "Un caracara posado en una rama: las rapaces como guardianas del cielo.",
+     "nota": "Obra presentada en la exposición colectiva «Guardianes del cielo: Aves rapaces», con trece creadores y texto de sala de la artista.",
+     "imgs": [(K4[47], "Óleo de un caracara de cresta negra posado en una rama"),
+              (K4[55], "La obra junto al texto de sala de Guardianes del cielo: Aves rapaces")],
+     "pend": ["P11"]},
     {"slug": "pintoescultura-alas-de-libertad", "titulo": "Pintoescultura de «Alas de libertad»", "cat": "oleo", "tecnica": "Pintoescultura: relieve policromado", "medidas": "", "anio": "2024",
      "frase": "Dos manos abrazan el mundo y de la tierra brota un árbol lleno de aves: las aves deben ser libres siempre.",
      "nota": "Obra con la que la artista participó en la exposición «Alas de libertad» (Centro Cultural José Martí, mayo de 2024).",
      "imgs": [(K[244], "Pintoescultura: manos que abrazan el globo terráqueo bajo un árbol con aves"),
-              (K[246], "La artista con la obra")],
+              (K[246], "La artista con la obra"),
+              (K4[68], "Vista lateral: las aves en relieve sobre el árbol")],
      "pend": ["P5"]},
 ]
 OBRAS.insert([o["slug"] for o in OBRAS].index("in-lakech-hala-ken") + 1,
@@ -511,6 +527,20 @@ def _acuarelas():
 
 
 OBRAS += _acuarelas()
+# Serie pequeña de 2026 (USB 04): cada foto trae su ficha impresa
+for _k, _t, _ave, _sci in [
+        (29, "Compañía", "cardenal norteño", "Cardinalis cardinalis"),
+        (31, "Equilibrio", "momoto cejiazul o pájaro reloj", "Eumomota superciliosa"),
+        (33, "Presencia", "mosquero cardenal", "Pyrocephalus rubinus"),
+        (35, "Silencio verde", "momoto cejiazul", "Eumomota superciliosa"),
+        (30, "Fragilidad", "perlita azulgris", "Polioptila caerulea"),
+        (32, "Color del Mayab", "colorín sietecolores", "Passerina ciris"),
+        (34, "Suspensión", "colibrí garganta amatista", "Lampornis amethystinus"),
+        (36, "Guardián del tronco", "carpintero lineado", "Dryocopus lineatus")]:
+    OBRAS.append({"slug": _slug("acuarela-2026-" + _t), "titulo": _t, "cat": "acuarela",
+                  "tecnica": "Acuarela sobre papel", "medidas": "15.2 × 10.2 cm", "anio": "2026",
+                  "nota": _ave.capitalize() + " (" + _sci + ").",
+                  "imgs": [{"src": K4[_k], "recorte": (0.0, 0.0, 1.0, 0.735), "alt": "Acuarela enmarcada: " + _ave}], "pend": ["P12"]})
 # Acuarelas nuevas del USB 03 (fotos de celular; faltan título, año y escaneo)
 for _k, _t in [(165, "Ave de pecho naranja"), (166, "Garza juvenil"), (167, "Ave gris de collar negro"),
                (168, "Saltarín de cabeza roja"), (169, "Saltarín de collar blanco"), (222, "Flamenco")]:
@@ -601,6 +631,8 @@ SEMBLANZA = {
         (K[51], "Modelando una pieza en barro"),
         (K[150], "Impresión de un grabado en linóleo"),
         (K[131], "Fotografiando aves en campo"),
+        (K4[72], "En campo, con la cámara"),
+        (K4[132], "Retrato reciente"),
     ],
 }
 
@@ -613,6 +645,7 @@ EXPOSICIONES = [
     ("2025", "cur", "Guardianes del cielo: aves rapaces", "Exposición colectiva coordinada por la artista. Centro Cultural Casamata, Mérida. Inauguración: 19 de septiembre.", False),
     ("2025", "col", "Manuel Lizama, legado vivo", "Exposición colectiva en homenaje al maestro. Galería Manuel Lizama Salazar, Secretaría de la Cultura y las Artes, Mérida. 25 de julio.", False),
     ("2025", "cur", "Nido y vuelo: la maternidad de las aves desde la perspectiva femenina", "Con Amazilias, Red de Observadoras de Aves en México. Centro Cultural José Martí, Mérida. Inauguración: 9 de mayo.", False),
+    ("2025", "cur", "Portadas de libros al lienzo: historias de colores", "Exposición de la Selección de Pintura de la Preparatoria Dos de la UADY en la FILEY, organizada por la artista. Instituto Confucio de la UADY, Mérida. Del 18 al 30 de marzo.", False),
     ("2025", "ind", "Aves del cielo maya", "Exposición de acuarelas dedicada a las aves cantoras. FILEY – UADY, Centro de Convenciones Yucatán Siglo XXI, Mérida. 22 al 30 de marzo.", False),
     ("2024", "cur", "Cultura y naturaleza del Mayab", "Exposición colectiva organizada por la artista en homenaje al maestro Manuel Lizama. Centro Cultural José Martí, Mérida. Del 24 de octubre al 20 de noviembre.", False),
     ("2024", "col", "Reinterpretaciones pictóricas: un juego de luz y sombra", "La Noche Blanca 18. Fototeca Pedro Guerra y colectiva coordinada por el Mtro. Manuel May Tilán. Museo de la Ciudad, Mérida. 30 de noviembre.", False),
@@ -666,6 +699,10 @@ CARTELES = [
     ("A:image3.png", "Cartel de La Noche Blanca 18, 2024"),
     (K[171], "Cartel de Cultura y naturaleza del Mayab, 2024"),
     (K[215], "Cartel de Entre páginas y pinceles, 2024"),
+    (K4[66], "Cartel de Aves del cielo maya en la Noche Blanca, Plaza Vía Central"),
+    (K4[113], "Cartel de Portadas de libros al lienzo: historias de colores, FILEY 2025"),
+    (K4[117], "Anuncio de la inauguración del 5 de abril de 2019 en el Centro Cultural José Martí"),
+    (K4[114], "Cartel de la charla Expresión del empoderamiento femenino en la escultura, Facultad de Arquitectura de la UADY"),
 ]
 FOTOS_EXPO = [
     (U_PROM + "PHOTO-2026-01-22-18-26-14.jpg", "La artista con sus acuarelas en Nido y vuelo, 2025"),
@@ -685,7 +722,7 @@ FOTOS_EXPO = [
 PREMIOS = [
     ("2014", "Primer lugar en escultura", "II Bienal Internacional de Arte Contemporáneo de Argentina, Centro Cultural Borges, Buenos Aires, con la obra «Timidez»."),
     ("", "Premio Destaque Victoria al Arte y Quehacer Social", "Uruguay. Trofeo y diploma otorgados por su participación en los encuentros internacionales de escultores de El Palmar."),
-    ("", "Pergamino de Oro", "Reconocimiento entregado en la Cámara de Diputados."),
+    ("2019", "Pergamino de Oro", "Reconocimiento entregado en 2019 en el Congreso de la Unión."),
     ("2013", "Proyecto seleccionado «Esculturas urbanas»", "Festival Internacional de la Cultura Maya (FICMAYA), Gran Museo del Mundo Maya, Mérida."),
     ("2013", "Seleccionada para el II Simposio de Escultura en Yucatán", "Instituto de Cultura de Yucatán."),
     ("2013", "Reconocimiento «Expositor de obra»", "Semana de la Arquitectura, Escuela de Arquitectura de la UADY."),
@@ -712,7 +749,8 @@ PREMIO_FOTOS = [
     ("U:PREMIOS  ARGENTINA -URUGUAY/1ER LUGAR EN 2A BIENAL ARGENTINA/IMG_9672.PNG", "Con el diploma junto a Timidez"),
     ("U:PREMIOS  ARGENTINA -URUGUAY/PREMIO EN URUGUAY/PREMIO VICTORIA GLADYS DIAZ.png", "Trofeo y diploma del Premio Destaque Victoria al Arte y Quehacer Social, Uruguay"),
     ("U:PREMIOS  ARGENTINA -URUGUAY/PERGAMINO DE ORO DIPUTADOS/PERGAMINO.jpg", "Placa del Pergamino de Oro"),
-    ("U:PREMIOS  ARGENTINA -URUGUAY/PERGAMINO DE ORO DIPUTADOS/PERGAMINO DE ORO.jpg", "Entrega del Pergamino de Oro en la Cámara de Diputados"),
+    ("U:PREMIOS  ARGENTINA -URUGUAY/PERGAMINO DE ORO DIPUTADOS/PERGAMINO DE ORO.jpg", "Entrega del Pergamino de Oro"),
+    (K4[121], "La artista con su Pergamino de Oro, 2019"),
     ("V:v-016-058.jpg", "Diploma del primer premio en escultura, II Bienal Internacional de Arte Contemporáneo de Argentina"),
     ("V:v-097-445.jpg", "Reconocimiento por la exposición Homenaje a Egipto y su cultura, Giza, 2016"),
     ("U:Gladys_Ruby_Diaz_Negron_a07b290f-83e8-49b9-b591-c492c2050bff.png", "Constancia de la UADY por el taller Introducción a la Historia del Arte, 2026"),
@@ -948,7 +986,10 @@ OBRA_PUBLICA = [
               "septiembre de 2025 en el parque de Santiago, Mérida. Efraín Calderón Lara, «El Charras», fue un joven que entregó su vida a la lucha sindical "
               "y a la defensa de los derechos de los trabajadores. La artista propuso el busto, el pedestal y la ubicación, y lo modeló con la camisa que él solía vestir: "
               "«busqué transmitir dignidad, fuerza y serenidad; mi intención fue que el busto evoque respeto y, al mismo tiempo, inspire esperanza».",
-     "imgs": [(K[230], "Busto de El Charras modelado en barro, en el taller"),
+     "imgs": [(K4[124], "El busto en bronce ya colocado en el parque de Santiago, con la placa del Ayuntamiento de Mérida"),
+              (K4[123], "Busto, placa y pedestal"),
+              (K[230], "Busto de El Charras modelado en barro, en el taller"),
+              (K4[150], "La artista con el modelo en barro"),
               (K[241], "Vista frontal del busto"),
               (K[232], "La artista con el busto en el taller"),
               (K[238], "Perfil del busto en barro"),
@@ -1023,7 +1064,9 @@ PROMOTORA = {
          "imgs": [(U_INV + "001.- PLATICA FILEY-AVES.jpg", "Cartel del taller Aves del cielo maya y la lotería La chara yucateca"),
                   (U_INV + "EXPO GLADYS DIAZ AVES.png", "Programa de la FILEY con la exposición"),
                   (U_PROM + "PHOTO-2026-01-22-18-29-25.jpg", "Taller en la FILEY"),
-                  (U_INV + "PLATICA LA LAS AVES.png", "Programa Tiempo de leer de la FILEY con la lotería La chara yucateca")]},
+                  (U_INV + "PLATICA LA LAS AVES.png", "Programa Tiempo de leer de la FILEY con la lotería La chara yucateca"),
+                  (K4[2], "Tablero de la lotería La chara yucateca, con las acuarelas de la serie"),
+                  (K4[3], "Cartas de la lotería")]},
         {"titulo": "Alas de libertad", "anio": "2024", "tipo": "Exposición colectiva",
          "texto": "Muestra de pinturas y bajorrelieves sobre la importancia de conservar a las aves en libertad, organizada por la artista en el Centro Cultural "
                   "José Martí (17 de mayo al 3 de junio de 2024). La prensa la reseñó como un «tributo a los pájaros».",
@@ -1039,6 +1082,16 @@ PROMOTORA = {
                   (K[176], "La artista, organizadora de la exposición, con una de sus piezas"),
                   (K[189], "Con artistas participantes"),
                   (K[122], "El colectivo en la sala")]},
+        {"titulo": "Guardianes del cielo: Aves rapaces", "anio": "", "tipo": "Exposición colectiva",
+         "texto": "Trece creadores —fotógrafos, ilustradores y pintores— rinden homenaje a las aves rapaces, símbolos de fuerza, libertad y equilibrio. "
+                  "La artista firmó el texto de sala y participó con un óleo de caracara.",
+         "imgs": [(K4[55], "Texto de sala y óleo de caracara en Guardianes del cielo: Aves rapaces")]},
+        {"titulo": "Aves del cielo maya en la Noche Blanca", "anio": "", "tipo": "Exposición individual",
+         "texto": "Colección de acuarelas y óleos inspirados en las aves de la península de Yucatán, presentada el 22 y 23 de mayo en Plaza Vía Central (calle 47 × 54 y 56, Centro, Mérida).",
+         "imgs": [(K4[66], "Cartel de Aves del cielo maya en la Noche Blanca"),
+                  (K4[59], "Acuarela enmarcada de la muestra"),
+                  (K4[56], "Acuarela enmarcada de la muestra"),
+                  (K4[58], "Acuarela enmarcada de la muestra")]},
         {"titulo": "Homenaje luctuoso a Manuel Lizama", "anio": "2023", "tipo": "Exposición de homenaje",
          "texto": "A dos años de la muerte del maestro, la artista organizó en el Centro Cultural José Martí una muestra de sus pinturas al óleo y acrílico, "
                   "grabados, acuarelas, dibujos, esculturas y pintoesculturas, e invitó a sus exalumnos como una forma de honrarlo. Se inauguró el 23 de junio de 2023.",
@@ -1125,12 +1178,21 @@ PRENSA = [
     {"medio": "Prensa de Mérida", "fecha": "Abril de 2024", "titulo": "Comparten avances escolares",
      "resumen": "Veintisiete alumnos de la Preparatoria Dos de la UADY exponen «Entre páginas y pinceles» en el Centro Cultural José Martí, bajo la guía de la maestra Gladys Díaz.",
      "img": K[243]},
+    {"medio": "Prensa de Mérida", "fecha": "Fecha por confirmar", "titulo": "Pintores dicen: «De aquí soy»",
+     "resumen": "«Los pinceles de la García Ginerés. De aquí soy»: diecisiete creadores exponen en el Centro Cultural José Martí; Gladys Díaz recuerda que la muestra se hace desde hace 16 años por iniciativa del maestro Manuel Lizama.",
+     "img": K4[112]},
     {"medio": "Diario de Yucatán", "fecha": "23 de junio de 2023", "titulo": "Homenaje luctuoso",
      "resumen": "Se exhiben obras de Manuel Lizama en el Centro Cultural José Martí, en una muestra organizada por Gladys Díaz a dos años del fallecimiento del maestro.",
      "img": K[56]},
     {"medio": "Diario de Yucatán", "fecha": "22 de abril de 2022", "titulo": "Exposición de arte de alumnos de preparatoria",
      "resumen": "«Los libros nos proyectan»: 23 obras de alumnos de la Preparatoria Dos de la UADY por el Día Mundial del Libro, con la maestra Gladys Ruby Díaz Negrón.",
      "img": K[95]},
+    {"medio": "Prensa de Mérida", "fecha": "2019", "titulo": "Impulso Universitario realizará la subasta El Arte por la Educación",
+     "resumen": "La asociación civil prepara, por su vigésimo aniversario, una nueva edición de la subasta de arte a beneficio de sus becarios; la artista aparece en la foto con una de las piezas.",
+     "img": K4[118]},
+    {"medio": "Prensa de Mérida", "fecha": "Fecha por confirmar", "titulo": "Exposición entre amigos",
+     "resumen": "Homenaje a los maestros de Bellas Artes Emilio Vera Granados y Pedro Pablo Parra con once exalumnos: treinta obras reunidas por Gladys Ruby Díaz Negrón, organizadora de la muestra.",
+     "img": K4[119]},
     {"medio": "Prensa de Mérida", "fecha": "2013–2014", "titulo": "Invitación irresistible",
      "resumen": "Las esculturas femeninas de Gladys Díaz atrapan las miradas de los visitantes del Gran Museo del Mundo Maya.",
      "img": N3 + "img027_3200.jpg"},
@@ -1219,7 +1281,7 @@ PENDIENTES = {
     "R13": ("R-RESTAURACIONES", "Máscara de jade de Calakmul y cerámica de Dzibilchaltún: fotos en alta resolución."),
     "R14": ("R-RESTAURACIONES", "Óleos del Teatro Peón Contreras: fotos en alta resolución y títulos de las obras restauradas."),
     "R15": ("R-RESTAURACIONES", "Museo Coreano: confirmar el alcance exacto del trabajo (museografía, restauración, dirección de obra) y quién lo encargó."),
-    "R16": ("R-RESTAURACIONES", "Busto de «El Charras»: foto del bronce ya colocado en el parque de Santiago, medidas del busto y del pedestal."),
+    "R16": ("R-RESTAURACIONES", "Busto de «El Charras»: medidas del busto y del pedestal (la foto del bronce colocado ya llegó)."),
     "R17": ("R-RESTAURACIONES", "Maquetas: fotos en alta resolución de las nueve maquetas de exconventos y de los edificios públicos."),
     "A2": ("08.-ARQUITECTURA Y CONSERVACION", "Fotos de conferencias, simposios o clases de arquitectura en alta resolución, y del Tribunal Superior de Justicia terminado."),
     "D1": ("09.-DOCENCIA Y TALLERES", "Fotos de talleres y clases en alta resolución (varias de las actuales miden menos de 1300 px)."),
@@ -1229,6 +1291,11 @@ PENDIENTES = {
     "P9": ("04.-PINTURA", "Seis acuarelas nuevas (fotos de celular IMG_5906, 5907, 5957, 5958, 5959 y el flamenco): nombre del ave, medidas, año y escaneo en alta resolución."),
     "P10": ("04.-PINTURA", "Grabado en linóleo (mujer con aves y búho; IMG_3814, 4307, 4690): título, año y medidas, para abrir una sección de grabado."),
     "F1": ("05.- FOTOGRAFIA", "Fotografías de aves del USB 03 (pelícano, lechuza, bobos de patas azules, flamenco, carpintero, tucancillo, «CONCURSO 1999 CENZONTLE», etc.): ¿todas son de su autoría? Si quiere una sección de fotografía de naturaleza, indicar cuáles publicar, con especie, lugar y año."),
+    "P11": ("04.-PINTURA", "Óleo del caracara: título, medidas y año. Exposición «Guardianes del cielo: Aves rapaces»: año, sede y fechas."),
+    "P12": ("04.-PINTURA", "Serie de ocho acuarelas de 2026 (Compañía, Equilibrio, Presencia…): foto o escaneo de cada acuarela sin marco, y nombre de la serie si lo tiene."),
+    "P13": ("04.-PINTURA", "Piezas del USB 04 sin ficha: cardenal al óleo (IMG_2690), niña con colibrí en acuarela (IMG_2205), ave en azul (IMG_7193). Título, técnica, medidas y año."),
+    "E16": ("2.-ESCULTURA", "Piezas de barro del USB 04: ocarinas y flautas con forma de ave (IMG_3072 a IMG_3144), calavera (IMG_3154), máscara verde de mosaico (IMG_2105), piecitos (IMG_1748, IMG_8463) y la escultura esférica (IMG_6858). ¿Son obra suya, piezas de taller o réplicas? Título, técnica y año."),
+    "E17": ("2.-ESCULTURA", "Busto de mujer con las manos al pecho (IMG_1406, IMG_1407 del USB 04): ¿es la misma pieza que la mujer arrodillada del USB 03? Título, técnica, medidas y año."),
     "S1": ("06.-CONTACTO", "Dirección exacta de la página de Facebook «Gladys Diaz Escultora» y confirmar que las cuentas de Instagram @gladys.diaz_arte y @gladys.diaz_aves son correctas."),
     "I1": ("01.-INICIO", "Foto horizontal en alta resolución de la artista en su taller, para el encabezado de Semblanza (la actual es de 2010)."),
 }
@@ -1242,7 +1309,7 @@ POR_CONFIRMAR = {
     "C10": "La carpeta de la niña que lee con pátina verde se llama «ESC-OAXAQUEÑITA», pero los archivos se llaman «Déjame que te cuente». ¿Cuál es el título?",
     "C11": "Monumento a la Patria: el cuestionario dice 1990 en una respuesta y 1991 en otra, y el CV dice 1993, pero los recortes de prensa de la restauración son de diciembre de 1992. Puse 1992. Con el año correcto se ajustan también Justo Sierra y Carrillo Puerto (hoy 1991).",
     "C12": "Esculturas del Tribunal Superior de Justicia: el cuestionario dice 2008 y el CV dice 1994. Puse 2008.",
-    "C13": "Premio Destaque Victoria (Uruguay) y Pergamino de Oro (Cámara de Diputados): año y motivo exacto de cada uno.",
+    "C13": "Premio Destaque Victoria (Uruguay): año y quién lo entregó. Pergamino de Oro: motivo del reconocimiento (ver C25).",
     "C14": "Encuentros de El Palmar: el cuestionario dice que «Enigma» y «Raíces» fueron en 2017 y «Purux» y «Melancolía» en 2018; el CV de 2018 no los menciona. Lo puse según el cuestionario.",
     "C15": "«Alas de libertad» (2024) y «Cultura y naturaleza del Mayab» (2024): confirmar fechas y lugar.",
     "C16": "Carta de la Intendencia de Soriano (enero de 2019) invitándola como panelista al 12.º Encuentro Internacional de Escultores de El Palmar (3–5 de mayo de 2019): ¿asistió? Si sí, se agrega a Exposiciones.",
@@ -1252,5 +1319,9 @@ POR_CONFIRMAR = {
     "C21": "Exposición «Forma y volumen», donde se exhibió «Identidad maya» en bronce: año y sede.",
     "C22": "En las fichas se nombran las familias que tienen obra (Millet, Chapur, Manzanero). ¿Tiene su autorización para publicarlo o se cambia por «colección particular»?",
     "C23": "Redes: el cuestionario agrega la cuenta de Instagram «Ku_nidodeartistas». ¿Es una cuenta suya que deba aparecer en Contacto o es de un colectivo?",
+    "C24": "«Aves del cielo maya» en la Noche Blanca (22 y 23 de mayo, Plaza Vía Central): ¿de qué año?",
+    "C25": "Pergamino de Oro: una publicación suya dice «2019, Senado de la República» y la carpeta del USB 02 decía «Diputados». Puse 2019 y «Congreso de la Unión»; confirmar la sede y quién lo otorga.",
+    "C26": "Recortes «Pintores dicen: De aquí soy» y «Exposición entre amigos»: periódico y fecha. Charla «Expresión del empoderamiento femenino en la escultura» (10 de marzo): año.",
+    "C27": "El anuncio del Ayuntamiento 2018-2021 dice «viernes 5 de abril, Centro Cultural José Martí»; por el día de la semana lo feché en 2019. ¿Qué exposición fue?",
     "C17": "Las carpetas «USB 01» y «USB 02» ya están en Dropbox. Hay tres copias de un recorte de prensa llamado «Capture+_2019-04-03-23-40-17~2.png» (en la raíz, en EXPOSICION 2019 y en 1- REST CARRILLO PUERTO) que no puedo leer por el signo «~» del nombre; basta con renombrarlo.",
 }
