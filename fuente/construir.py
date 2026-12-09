@@ -126,6 +126,10 @@ def _de_publicada(spec, uso, recortar, nombre, pre):
     if _PUBLICADAS is None:
         _indice_publicadas()
     tam = _PUBLICADAS.get(f"{nombre}-{pre}", {})
+    if spec.get("bloque_pub") and _PUBLICADAS.get(f"{nombre}-{pre}-b"):
+        # la versión sin franjas ya existe (la original se borró al limpiar imágenes sin usar)
+        tam = _PUBLICADAS[f"{nombre}-{pre}-b"]
+        spec = dict(spec, bloque_pub=False)
     tope = TAMANOS[uso]
     ok = [t for t in tam if t <= tope]
     if not ok:
