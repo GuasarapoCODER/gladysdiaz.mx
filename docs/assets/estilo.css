@@ -324,7 +324,7 @@ a.hero-titulo:hover { color: var(--carmin); }
 .nota-prensa .foto, .banda-crema .nota-prensa .foto { padding: 0; border: 0; }
 .nota-prensa .foto img { aspect-ratio: 4 / 3; object-fit: contain; background: var(--cal); padding: 10px; }
 .nota-prensa .medio { color: var(--carmin); margin: 16px 10px 0; }
-.nota-prensa h2 { font-size: 18px; line-height: 1.35; margin: 6px 10px 0; }
+.nota-prensa h2, .nota-prensa h3 { font-size: 18px; line-height: 1.35; margin: 6px 10px 0; }
 .nota-prensa p { margin: 8px 10px 0; font-size: 14.5px; color: var(--texto); }
 
 .libro { display: grid; grid-template-columns: 4fr 7fr; gap: clamp(28px, 5vw, 80px); align-items: center; }
@@ -441,3 +441,14 @@ a.hero-titulo:hover { color: var(--carmin); }
 @media (max-width: 760px) { .fase.proceso .fase-col + .fase-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--linea); padding-top: 14px; } }
 button.pieza { font: inherit; text-align: left; cursor: zoom-in; width: 100%; color: inherit; }
 .rejilla + .nota-rejilla { margin: -40px 0 60px; color: var(--piedra); font-size: 14px; }
+
+/* v0.7: prensa por décadas y bloque de proceso en obra pública */
+.grupo-prensa { scroll-margin-top: calc(var(--cabecera) + 16px); }
+.grupo-prensa .seccion-titulo { margin-bottom: clamp(16px, 2vw, 28px); padding-top: clamp(28px, 4vw, 56px); }
+.grupo-prensa .prensa { padding-bottom: clamp(20px, 3vw, 40px); }
+.grupo-prensa:last-child .prensa { padding-bottom: clamp(48px, 6vw, 96px); }
+.nota-prensa .foto img { background: #fff; }
+.nota-prensa .foto.alto img { object-fit: cover; object-position: 50% 0; padding: 0; }
+.nota-prensa .foto button { border: 1px solid var(--borde); border-radius: 8px; }
+.fase.proceso.solo .fase-fotos { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) { .fase.proceso.solo .fase-fotos { grid-template-columns: repeat(2, 1fr); } }

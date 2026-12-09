@@ -21,7 +21,8 @@ DROP = "/mnt/user-data/uploads/Mamá - Sitio Web/@GLADYSDIAZ.COM"
 USB02 = "/mnt/user-data/uploads/Mamá - Sitio Web/USB 02/@GLADYSDIAZ.COM"
 ORIGEN = {"C": os.path.join(RAIZ, "catc"), "V": os.path.join(RAIZ, "cvc"),
           "P": os.path.join(RAIZ, "docx_port/word/media"), "A": os.path.join(RAIZ, "docx_aves/word/media"),
-          "D": DROP, "U": USB02, "T": os.path.join(os.path.dirname(USB02), "..", "USB 03"), "Q": os.path.join(os.path.dirname(USB02), "..", "USB 04"), "W": os.path.join(RAIZ, "usb02"), "X": RAIZ}
+          "D": DROP, "U": USB02, "T": os.path.join(os.path.dirname(USB02), "..", "USB 03"), "Q": os.path.join(os.path.dirname(USB02), "..", "USB 04"), "W": os.path.join(RAIZ, "usb02"), "X": RAIZ,
+          "Z": "/mnt/user-data/uploads/Mamá - Sitio Web/USB 05"}
 Image.MAX_IMAGE_PIXELS = None
 UMBRAL_HD = 1400          # lado mayor mínimo para no marcar como provisional
 TAMANOS = {"portada": 2000, "banner": 2400, "grande": 2000, "media": 1100, "mini": 720, "pequena": 480, "unica": 1400}
@@ -69,11 +70,97 @@ def _recortar_blanco(im):
     return lienzo
 
 
+def _bloque_mayor(im):
+    """Las imágenes sacadas de presentaciones traen franjas blancas y trozos de otras fotos: se queda con el bloque más grande."""
+    import numpy as np
+    a = np.asarray(im.convert("L"))
+    def tramo(v):
+        ok = v < 236; mejor = (0, len(v)); ini = None; largo = 0
+        for k, x in enumerate(list(ok) + [False]):
+            if x and ini is None:
+                ini = k
+            elif not x and ini is not None:
+                if k - ini > largo:
+                    largo = k - ini; mejor = (ini, k)
+                ini = None
+        return mejor
+    y0, y1 = tramo(np.percentile(a, 20, axis=1))
+    x0, x1 = tramo(np.percentile(a[y0:y1], 20, axis=0))
+    if (y1 - y0) < 40 or (x1 - x0) < 40:
+        return im
+    return im.crop((x0, y0, x1, y1))
+
+
+def _foco(spec, w, h):
+    """Punto focal para los marcos que recortan (object-fit: cover). Las fotos verticales se anclan arriba."""
+    if spec.get("foco"):
+        return spec["foco"]
+    return "50% 28%" if h > w * 1.12 else ""
+
+
+_PUBLICADAS = None      # nombre-variante -> {tamaño: (archivo, w, h)} de las imágenes ya procesadas
+_PROV_PREVIAS = set()   # urls que la versión publicada marcaba como provisionales
+FALTAN_FUENTE = []
+
+
+def _indice_publicadas():
+    """Permite reconstruir el sitio sin tener a la mano los originales de los USB anteriores:
+    si falta el archivo de origen se reutiliza la imagen ya procesada en assets/img."""
+    global _PUBLICADAS
+    _PUBLICADAS = {}
+    carpeta = os.path.join(SALIDA, "assets", "img")
+    for n in os.listdir(carpeta) if os.path.isdir(carpeta) else []:
+        m = re.match(r"(.+)-(\d+)\.webp$", n)
+        if m:
+            _PUBLICADAS.setdefault(m.group(1), {})[int(m.group(2))] = n
+    docs = os.path.join(AQUI, "..", "docs")
+    for r, _, fs in os.walk(docs) if os.path.isdir(docs) else []:
+        for f in fs:
+            if f.endswith(".html"):
+                t = open(os.path.join(r, f), encoding="utf-8").read()
+                for m in re.finditer(r'class="[^"]*provisional[^"]*"[^>]*>\s*<img src="(?:\.\./)?(assets/img/[^"]+)"', t):
+                    _PROV_PREVIAS.add(m.group(1))
+
+
+def _de_publicada(spec, uso, recortar, nombre, pre):
+    if _PUBLICADAS is None:
+        _indice_publicadas()
+    tam = _PUBLICADAS.get(f"{nombre}-{pre}", {})
+    tope = TAMANOS[uso]
+    ok = [t for t in tam if t <= tope]
+    if not ok:
+        FALTAN_FUENTE.append((spec["src"], uso, sorted(tam)))
+        if not tam:
+            raise FileNotFoundError(f"Falta el original y no hay copia procesada: {spec['src']} ({uso})")
+        ok = [min(tam)]
+    t = max(ok)
+    if t < tope and t < max(tam):
+        pass
+    elif t < tope and t in TAMANOS.values() and t == max(tam):
+        FALTAN_FUENTE.append((spec["src"], uso, sorted(tam)))   # puede existir un original más grande
+    rel = f"assets/img/{tam[t]}"
+    if spec.get("bloque_pub"):
+        rel2 = rel.replace(".webp", "-b.webp").replace(f"-{t}-b.webp", f"-b-{t}.webp")
+        if not os.path.exists(os.path.join(SALIDA, rel2)):
+            _bloque_mayor(Image.open(os.path.join(SALIDA, rel)).convert("RGB")).save(os.path.join(SALIDA, rel2), "WEBP", quality=86, method=5)
+        rel = rel2
+    with Image.open(os.path.join(SALIDA, rel)) as im:
+        w, h = im.size
+    return {"url": rel, "w": w, "h": h, "prov": rel in _PROV_PREVIAS}
+
+
 def img(spec, uso="media", recortar=False):
     spec, ruta = _abrir(spec)
-    clave = (spec["src"], uso, recortar, spec.get("rot"), spec.get("recorte"))
+    clave = (spec["src"], uso, recortar, spec.get("rot"), spec.get("recorte"), spec.get("bloque"), spec.get("bloque_pub"))
     if clave in _cache:
-        r = dict(_cache[clave]); r["alt"] = spec.get("alt", "")
+        r = dict(_cache[clave]); r["alt"] = spec.get("alt", ""); r["foco"] = _foco(spec, r["w"], r["h"])
+        return r
+    nombre = slug(os.path.splitext(os.path.basename(spec["src"].split(":", 1)[1]))[0])
+    pre = slug(f"{spec['src'][0]}{'-r' if recortar else ''}{'-g' + str(spec.get('rot')) if spec.get('rot') else ''}{'-c' if spec.get('recorte') else ''}{'-b' if spec.get('bloque') else ''}")
+    if not os.path.exists(ruta):
+        r = _de_publicada(spec, uso, recortar, nombre, pre)
+        _cache[clave] = r
+        r = dict(r); r["alt"] = spec.get("alt", ""); r["foco"] = _foco(spec, r["w"], r["h"])
         return r
     im = Image.open(ruta)
     im = ImageOps.exif_transpose(im)
@@ -84,18 +171,21 @@ def img(spec, uso="media", recortar=False):
         im = im.convert("RGBA"); fondo = Image.new("RGB", im.size, "white"); fondo.paste(im, (0, 0), im); im = fondo
     im = im.convert("RGB")
     if spec.get("rot"):
-        im = im.rotate(spec["rot"], expand=True)
+        im = im.rotate(spec["rot"], expand=True, resample=Image.BICUBIC, fillcolor="white")
     if spec.get("recorte"):
         x0, y0, x1, y1 = spec["recorte"]; w, h = im.size
         im = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+    if spec.get("bloque"):
+        im = _bloque_mayor(im)
+    if spec.get("realce"):
+        im = ImageOps.autocontrast(im, cutoff=0.5)
     original = max(im.size)
     if recortar:
         im = _recortar_blanco(im)
     tope = TAMANOS[uso]
     if max(im.size) > tope:
         im.thumbnail((tope, tope), Image.LANCZOS)
-    nombre = slug(os.path.splitext(os.path.basename(spec["src"].split(":", 1)[1]))[0])
-    sufijo = slug(f"{spec['src'][0]}{'-r' if recortar else ''}{'-g' + str(spec.get('rot')) if spec.get('rot') else ''}{'-c' if spec.get('recorte') else ''}-{max(im.size)}")
+    sufijo = f"{pre}-{max(im.size)}"
     rel = f"assets/img/{nombre}-{sufijo}.webp"
     destino = os.path.join(SALIDA, rel)
     os.makedirs(os.path.dirname(destino), exist_ok=True)
@@ -103,7 +193,7 @@ def img(spec, uso="media", recortar=False):
         im.save(destino, "WEBP", quality=80 if uso not in ("mini", "pequena") else 78, method=5)
     r = {"url": rel, "w": im.width, "h": im.height, "prov": original < UMBRAL_HD and spec["src"][0] != "X"}
     _cache[clave] = r
-    r = dict(r); r["alt"] = spec.get("alt", "")
+    r = dict(r); r["alt"] = spec.get("alt", ""); r["foco"] = _foco(spec, r["w"], r["h"])
     return r
 
 
@@ -141,6 +231,8 @@ def pendiente(codigo, titulo, forma="", pagina=""):
 
 def etiqueta_img(i, base, clase="", carga="lazy", tamanos=None):
     extra = f' sizes="{tamanos}"' if tamanos else ""
+    if i.get("foco"):
+        extra += f' style="object-position:{i["foco"]}"'
     return (f'<img src="{base}{i["url"]}" width="{i["w"]}" height="{i["h"]}" alt="{e(i["alt"])}" '
             f'loading="{carga}" decoding="async"{extra}{(" class=" + chr(34) + clase + chr(34)) if clase else ""}>')
 
@@ -224,7 +316,7 @@ def pagina(archivo, titulo, cuerpo, descripcion=None, og=None, clase="", sin_tit
     og_img = C.SITIO["dominio"] + "/" + og if og else ""
     aviso = ""
     if PREVIA:
-        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.6. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
+        aviso = (f'<div class="aviso-previa">Vista previa, versión 0.7. Las etiquetas oscuras marcan imágenes provisionales y los recuadros punteados, archivos pendientes. '
                  f'<a href="{base}pendientes.html">Ver lista de pendientes</a></div>')
     clases = " ".join(x for x in [clase, "previa" if PREVIA else ""] if x)
     return f"""<!DOCTYPE html>
@@ -451,7 +543,7 @@ def pagina_inicio():
     hitos_def = [
         ("2014", "Primer lugar en escultura en la Bienal de Argentina", "II Bienal Internacional de Arte Contemporáneo, Centro Cultural Borges de Buenos Aires, con la obra «Timidez».", "premios.html"),
         ("2016", "Exposición en el Museo Ahmed Shawky de Egipto", "Su bronce «Identidad maya» viajó a Giza para la muestra internacional «Homenaje a Egipto y su cultura».", "obra/identidad-maya.html"),
-        ("1990–1991", "Restauración del Monumento a la Patria", "Responsable de la intervención de la obra de Rómulo Rozo en el Paseo de Montejo, dentro del programa «Adopte una Obra de Arte».", "restauracion.html"),
+        ("1992–1993", "Restauración del Monumento a la Patria", "Responsable de la intervención de la obra de Rómulo Rozo en el Paseo de Montejo, dentro del programa «Adopte una Obra de Arte».", "restauracion.html"),
         ("2024–2026", "Promotora cultural", "Coordina exposiciones colectivas de pintura y aves en Mérida y encabeza el colectivo Los Pinceles de la García Ginerés.", "promotora-cultural.html"),
     ]
     hitos = (f'<section class="envoltura"><div class="seccion-titulo"><h2>Trayectoria</h2><p>{e(C.SITIO["lema"])}</p></div><div class="hitos">'
@@ -518,7 +610,7 @@ def pagina_exposiciones():
     lista = f'<section class="envoltura"><h2 class="oculto">Cronología</h2><ol class="cronologia">{"".join(items)}</ol></section>'
     carteles = "".join(foto(s, base, "carteles", "media") for s in C.CARTELES)
     fotos = "".join(foto(s, base, "fotos-expo", "media") for s in C.FOTOS_EXPO)
-    galerias = (f'<section class="banda-crema"><div class="envoltura bloque"><h2>Carteles recientes</h2><div class="galeria carteles">{carteles}</div></div></section>'
+    galerias = (f'<section class="banda-crema"><div class="envoltura bloque"><h2>Carteles e invitaciones</h2><div class="galeria carteles">{carteles}</div></div></section>'
                 f'<section class="envoltura bloque"><h2>En sala</h2><div class="galeria">{fotos}</div></section>')
     escribir("exposiciones.html", pagina("exposiciones.html", "Exposiciones", cab + lista + galerias,
                                          "Exposiciones individuales y colectivas de Gladys Díaz en México, Argentina, Uruguay y Egipto."))
@@ -573,7 +665,9 @@ def pagina_obra_publica():
         filas.append(f'<article class="proyecto"><div class="proyecto-fotos">{fotos}</div><div>'
                      f'<p class="tipo">{e(p["tipo"])}</p><h2>{e(p["titulo"])}</h2>'
                      + (f'<p class="anio-p">{e(p["anio"])}</p>' if p["anio"] else "")
-                     + f'<p class="desc">{e(p["texto"])}</p></div></article>')
+                     + f'<p class="desc">{e(p["texto"])}</p></div>'
+                     + (f'<div class="fases"><div class="fase proceso solo">' + bloque_fotos(p["proceso"], base, f"op{k}", "Proceso") + '</div></div>' if p.get("proceso") else "")
+                     + '</article>')
     cuerpo = (titulo_pagina("Obra pública y murales", "Patrimonio",
                             "Relieves, escultura urbana, réplicas arqueológicas y maquetas para espacios públicos e instituciones.",
                             subnav_patrimonio("obra-publica.html"))
@@ -593,6 +687,13 @@ def subnav_patrimonio(actual):
 def bloque_fotos(lista, base, grupo, rotulo):
     if not lista:
         return ""
+    limpia = []
+    for sp in lista:
+        sp, _ = _abrir(sp)
+        if sp["src"].startswith(("W:ppt_icomos/", "W:emf/")):
+            sp = dict(sp, bloque=True)
+        limpia.append(sp)
+    lista = limpia
     return (f'<div class="fase-col"><p class="tipo">{rotulo}</p><div class="fase-fotos">'
             + "".join(foto(s, base, grupo, "media") for s in lista) + "</div></div>")
 
@@ -690,20 +791,33 @@ def pagina_docencia():
 
 def pagina_prensa():
     base = ""
-    notas = []
-    for k, n in enumerate(C.PRENSA):
+    def tarjeta(n):
         if n["img"]:
-            f = foto((n["img"], f'{n["titulo"]} ({n["medio"]})'), base, "prensa", "media", pie=False)
+            spec = dict(n["img"]) if isinstance(n["img"], dict) else {"src": n["img"]}
+            spec["alt"] = f'{n["titulo"]} ({n["medio"]})'
+            i0 = img(spec, "media")
+            spec.setdefault("foco", "50% 0" if i0["h"] > i0["w"] * 0.8 else "50% 50%")
+            f = foto(spec, base, "prensa", "media", grande="grande", pie=False, extra_clase="alto" if i0["h"] > i0["w"] * 0.8 else "")
         else:
             f = pendiente("PR1", "Recorte o enlace", "", "Prensa")
-        notas.append(f'<article class="nota-prensa">{f}<p class="medio">{e(n["medio"])}{(" · " + e(n["fecha"])) if n["fecha"] else ""}</p>'
-                     f'<h2>{e(n["titulo"])}</h2><p>{e(n["resumen"])}</p></article>')
+        return (f'<article class="nota-prensa">{f}<p class="medio">{e(n["medio"])}{(" · " + e(n["fecha"])) if n["fecha"] else ""}</p>'
+                f'<h3>{e(n["titulo"])}</h3><p>{e(n["resumen"])}</p></article>')
+    bloques, indice = [], []
+    for titulo, ancla, cond in C.PRENSA_GRUPOS:
+        notas = [n for n in C.PRENSA if cond(n.get("anio", 0))]
+        if not notas:
+            continue
+        indice.append(f'<li><a href="#{ancla}">{e(titulo)}</a></li>')
+        bloques.append(f'<section class="grupo-prensa" id="{ancla}"><div class="seccion-titulo"><h2>{e(titulo)}</h2>'
+                       f'<p>{len(notas)} {"nota" if len(notas) == 1 else "notas"}</p></div><div class="prensa">{"".join(tarjeta(n) for n in notas)}</div></section>')
     marcar_pend(["PR1"], "Prensa")
     video = pendiente("PR1", "Videos y entrevistas", "ancho", "Prensa · multimedia")
-    cuerpo = (titulo_pagina("Prensa", "Notas, entrevistas y multimedia")
-              + f'<section class="banda-crema"><div class="envoltura"><div class="prensa">{"".join(notas)}</div></div></section>'
+    cuerpo = (titulo_pagina("Prensa", f"{len(C.PRENSA)} notas, de 1991 a la fecha",
+                            "Más de tres décadas de cobertura en la prensa de Yucatán: la restauración del Monumento a la Patria, las exposiciones, los premios internacionales y la labor como promotora cultural.",
+                            f'<ul class="subnav">{"".join(indice)}</ul>')
+              + f'<div class="banda-crema"><div class="envoltura">{"".join(bloques)}</div></div>'
               + (f'<section class="envoltura bloque"><h2>Multimedia</h2><div style="max-width:880px">{video}</div></section>' if PREVIA else ""))
-    escribir("prensa.html", pagina("prensa.html", "Prensa", cuerpo, "Notas de prensa sobre la obra y las exposiciones de Gladys Díaz."))
+    escribir("prensa.html", pagina("prensa.html", "Prensa", cuerpo, "Notas de prensa sobre la obra, las restauraciones y las exposiciones de Gladys Díaz, de 1991 a la fecha."))
 
 
 def pagina_contacto():
@@ -785,4 +899,14 @@ if __name__ == "__main__":
     pagina_pendientes()
     total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(SALIDA) for f in fs)
     nfiles = sum(len(fs) for _, _, fs in os.walk(SALIDA))
+    usadas = set()
+    for r, _, fs in os.walk(SALIDA):
+        for f in fs:
+            if f.endswith(".html"):
+                usadas.update(re.findall(r"assets/img/([^\"'\s)]+\.webp)", open(os.path.join(r, f), encoding="utf-8").read()))
+    for f in os.listdir(os.path.join(SALIDA, "assets", "img")):
+        if f not in usadas:
+            os.remove(os.path.join(SALIDA, "assets", "img", f))   # imágenes que ya no usa ninguna página
+    if FALTAN_FUENTE:
+        print("Sin original a la mano (revisar):", sorted(set((a, b) for a, b, _ in FALTAN_FUENTE)))
     print(f"Listo ({'vista previa' if PREVIA else 'producción'}): {nfiles} archivos, {total / 1e6:.1f} MB")

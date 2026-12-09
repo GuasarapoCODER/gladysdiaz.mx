@@ -1325,3 +1325,198 @@ POR_CONFIRMAR = {
     "C27": "El anuncio del Ayuntamiento 2018-2021 dice «viernes 5 de abril, Centro Cultural José Martí»; por el día de la semana lo feché en 2019. ¿Qué exposición fue?",
     "C17": "Las carpetas «USB 01» y «USB 02» ya están en Dropbox. Hay tres copias de un recorte de prensa llamado «Capture+_2019-04-03-23-40-17~2.png» (en la raíz, en EXPOSICION 2019 y en 1- REST CARRILLO PUERTO) que no puedo leer por el signo «~» del nombre; basta con renombrarlo.",
 }
+
+
+# ================================================================ USB 05 (versión 0.7)
+# Material de la carpeta «USB 05»: archivo de prensa fotografiado, proceso de obra y fotos de estudio de 2022.
+Z5 = "Z:@MAS-GLADYS DIAZ/"
+Z_ESC = "Z:5.-@GLADYSDIAZ.COM/2.-ESCULTURAS/"
+Z_MUR = "Z:5.-@GLADYSDIAZ.COM/04.-PINTURA/PINT - MURAL ANAHUACMAYAB/"
+Z_ANI = "Z:5.-@GLADYSDIAZ.COM/ESC - ANIMALITOS/"
+
+# Recorte de cada fotografía de recorte de prensa (fracciones x0, y0, x1, y1), para quitar la mesa del fondo.
+_REC = {2549: (0, .139, 1, .783), 2551: (0, .158, 1, .69), 2559: (.244, 0, .67, 1), 2552: (0, .189, 1, .66),
+        2557: (.004, .174, 1, .62), 2558: (0, .178, 1, .63), 2584: (.02, .103, 1, 1), 2550: (0, .232, 1, .61),
+        2538: (.114, 0, 1, .99), 2536: (.218, 0, .777, 1), 2547: (.124, 0, 1, 1), 2561: (.36, 0, .97, 1),
+        2545: (0, .26, 1, .71), 2565: (.079, 0, .884, 1)}
+
+
+def _z(n, alt=""):
+    d = {"src": f"{Z5}IMG_{n}.JPEG", "alt": alt}
+    if n in _REC:
+        d["recorte"] = _REC[n]
+    return d
+
+
+def _nota(anio, medio, fecha, titulo, resumen, n):
+    return {"anio": anio, "medio": medio, "fecha": fecha, "titulo": titulo, "resumen": resumen, "img": _z(n)}
+
+
+_PRENSA_05 = [
+    _nota(2018, "Diario de Yucatán", "14 de marzo de 2018", "Organizan el homenaje que Jorge Cherriz merece",
+          "El Museo de la Ciudad dedica su Pieza del Mes al escultor Jorge Cherriz, en una exposición promovida por el grupo Art'hó, que encabezan el pintor Manuel Lizama y la arquitecta Gladys Díaz Negrón.", 2557),
+    _nota(2015, "Prensa de Mérida", "2015", "Lleva su «Enojo» hasta tierras sudamericanas",
+          "Tras la bienal de Argentina, presenta «Enojo» en el Décimo Encuentro Internacional de Escultores de El Palmar, Uruguay, donde también imparte una ponencia sobre el deterioro y la conservación de la piedra en las construcciones religiosas de Yucatán.", 2566),
+    _nota(2014, "Diario de Yucatán", "8 de octubre de 2014", "Brilla la escultura local en Bienal de Argentina",
+          "La yucateca participa con «Timidez» en la Segunda Bienal Internacional de Arte Contemporáneo de Argentina, en el Centro Cultural Borges de Buenos Aires.", 2565),
+    _nota(2014, "Prensa de Mérida", "Octubre de 2014", "Yucateca gana bienal internacional",
+          "Con la obra «Timidez», la arquitecta Gladys Díaz Negrón recibe en Buenos Aires el primer lugar en la categoría de escultura.", 2576),
+    _nota(2014, "La Verdad Yucatán", "Octubre de 2014", "Arquitecta meridana brilla en Argentina",
+          "El primer lugar en escultura, en la portada del diario.", 2550),
+    _nota(2014, "Prensa universitaria", "2014", "«Timidez», primer lugar en Bienal Internacional de Arte",
+          "Reseña del premio obtenido en Buenos Aires, con la artista junto a la escultura y el reconocimiento.", 2561),
+    _nota(2014, "Diario de Yucatán", "Marzo de 2014", "Una deuda ya saldada",
+          "Cobertura de la FILEY 2014: como alumna del maestro Manuel Lizama, la artista publica el libro «De México para el mundo. Manuel Lizama» en homenaje al pintor.", 2573),
+    _nota(2014, "Por Esto!", "12 de marzo de 2014", "«De México para el mundo» rinde homenaje al pintor Manuel Lizama",
+          "Presentación del libro en el Centro de Convenciones Yucatán Siglo XXI, con la autora, el maestro Manuel Lizama, Luis Alvarado Alonso y Jorge Cortés Ancona.", 2580),
+    _nota(2013, "Prensa de Mérida", "Agosto de 2013", "Continúa simposio «Tuunich ka'»",
+          "Escultores de Colombia, España, Canadá y México tallan en piedra en el II Simposio de Escultura en Piedra, en el Centro de Artes Visuales; Gladys Ruby Díaz Negrón figura entre los artistas radicados en Yucatán.", 2552),
+    _nota(2013, "Prensa de Mérida", "Fecha por confirmar", "Muestra colectiva «Entre Cielo y Tierra»",
+          "Foto de grupo de los artistas de la exposición colectiva coordinada por Malena Peón, con montaje del Instituto de Cultura de Yucatán.", 2599),
+    _nota(2007, "Diario de Yucatán", "31 de octubre de 2007", "El arte da forma a las «Mujeres» de Gladys Díaz",
+          "La artista rinde un homenaje al espíritu de la figura femenina en la sala 2 del Museo de Arte Contemporáneo Ateneo de Yucatán (MACAY), con piezas en piedra, bronce, plata y cerámica.", 2584),
+    _nota(2004, "Prensa de Mérida", "1 de mayo de 2004", "Cerámica cómplice de remembranzas",
+          "La muestra «Recuerdos», en el Centro Cultural José Martí, reúne ocho piezas de terracota inspiradas en los juegos tradicionales y el vestuario típico de la región.", 2559),
+    _nota(2003, "Diario de Yucatán", "1 de noviembre de 2003", "«Huellas de vida o muerte»",
+          "Exhibición colectiva de artes visuales en la galería de David Sierra, en el barrio de Mejorada: 37 pinturas, siete fotografías, seis esculturas y una pieza de arte objeto.", 2581),
+    _nota(0, "Prensa de Mérida", "Fecha por confirmar", "Arquitecta y escultora enseña a hacer figuras en barro",
+          "Entrevista en la Expo Inclusión, donde ofrece a personas con discapacidad visual la oportunidad de modelar figuras en barro.", 2558),
+    _nota(1998, "Novedades", "Septiembre de 1998", "Avanza el rescate de imagen urbana",
+          "La Secretaría de Obras Públicas da a conocer la maqueta del proyecto de rescate del convento franciscano de Maní, que está a cargo de la arquitecta Gladys Díaz Negrón.", 2551),
+    _nota(1998, "Por Esto!", "5 de septiembre de 1998", "Restauran 847 predios de valor histórico",
+          "Rueda de prensa del titular de Obras Públicas sobre el rescate de fachadas y templos en 25 municipios, con la maqueta del convento de Maní al frente.", 2545),
+    _nota(1996, "Diario de Yucatán", "6 de enero de 1996", "Treinta artistas de «Art'hó» presentan hoy colorida ofrenda en homenaje a esta ciudad",
+          "Exposición de pintura y escultura por el 454.º aniversario de la fundación de Mérida en la galería Art'hó; la nota menciona su escultura «Hedzmek», modelada en yeso.", 2577),
+    _nota(1993, "Novedades Yucatán", "22 de enero de 1993", "Califican de «excelentes» las obras de restauración del Monumento a la Patria",
+          "El director del Centro de Conservación del INBA califica de «espléndida y absolutamente profesional» la restauración; en la rueda de prensa participa la arquitecta Gladys Díaz.", 2533),
+    _nota(1992, "Prensa de Mérida", "Fecha por confirmar", "Harán decálogo para conservar monumento",
+          "A punto de concluir los trabajos, el Instituto de Cultura de Yucatán anuncia un decálogo de recomendaciones para conservar el Monumento a la Patria.", 2549),
+    _nota(1992, "Prensa de Mérida", "Fecha por confirmar", "¡Casi lista! La restauración del Monumento a la Patria",
+          "Crónica de la intervención: aportación del patronato «Adopte una obra de arte» y un centenar de personas entre restauradores, operarios, estudiantes, bomberos y voluntarios.", 2532),
+    _nota(1992, "Por Esto!", "28 de septiembre de 1992", "La arquitecta explica a la gobernadora el estudio de daños",
+          "Fotonota del arranque de la obra: la arquitecta Díaz Negrón detalla a la gobernadora y a los asistentes cómo se hizo el estudio de los daños en el monumento.", 2536),
+    _nota(1992, "Diario de Yucatán", "28 de septiembre de 1992", "Cepillos en mano, inicia la restauración",
+          "Fotonota: autoridades y representantes del sector privado ponen en marcha los trabajos de restauración del Monumento a la Patria.", 2538),
+    _nota(1992, "Por Esto!", "24 de septiembre de 1992", "Lucirá como el primer día…",
+          "Segunda parte de la entrevista: la arquitecta y escultora describe cada fase del proyecto, de la limpieza con jabón vegetal a la consolidación de la piedra y el resane con piedra de Ticul.", 2541),
+    _nota(1992, "Por Esto!", "23 de septiembre de 1992", "Será restaurado Monumento a la Patria",
+          "Anuncia el inicio de las obras para el domingo siguiente y presenta el proyecto de Gladys Rubí Díaz Negrón, seleccionado entre tres propuestas dentro del programa «Adopte una Obra de Arte».", 2542),
+    _nota(1991, "Novedades", "15 de enero de 1991", "«La mujer en el arte»",
+          "El gobernador inaugura en la Casa de España la muestra colectiva por los 75 años del Primer Congreso Feminista; entre las obras, una escultura de Gladys Díaz.", 2547),
+]
+
+_ANIO_PRENSA = {"Tributo a los pájaros": 2024, "Comparten avances escolares": 2024, "Pintores dicen: «De aquí soy»": 0, "Homenaje luctuoso": 2023,
+                "Exposición de arte de alumnos de preparatoria": 2022, "Impulso Universitario realizará la subasta El Arte por la Educación": 2019,
+                "Exposición entre amigos": 0, "Invitación irresistible": 2013, "Guardianes del cielo: aves rapaces": 2025, "Exhibe escultura en Egipto": 2016,
+                "Escultora yucateca lleva muestra a exposición en Egipto": 2016, "Talento UAM en Uruguay": 2015,
+                "Arquitecta gana el primer lugar en la Bienal Internacional de Arte en Argentina": 2014,
+                "Presentan hoy el libro «De México para el mundo, Manuel Lizama»": 2014,
+                "El origen de la piedra y su evolución en el II Simposio Tuunich Ka": 2013, "Gladys Díaz esculpe los recuerdos de la infancia": 2010,
+                "Eva, en resina": 0, "Restauración de las Minervas del Ateneo": 1993, "La nueva faz del Monumento a la Patria": 1992,
+                "El Monumento a la Patria": 1992, "La profanación del Monumento a la Patria": 1993,
+                "Ofrecen mayor atención y mantenimiento continuo para el Monumento a la Patria": 1993,
+                "En plena marcha el proyecto para restaurar el convento de Maní": 1998, "Maqueta del proyecto de restauración del exconvento de Maní": 1998}
+for _n in PRENSA:
+    _n["anio"] = _ANIO_PRENSA[_n["titulo"]]
+    if _n["titulo"] == "Guardianes del cielo: aves rapaces":
+        _n["img"] = {"src": _n["img"], "foco": "50% 36%"}   # captura de celular: se encuadra la nota, no la barra del teléfono
+    if _n["titulo"] == "Gladys Díaz esculpe los recuerdos de la infancia":
+        _n["img"] = _z(2592)            # recorte completo y legible; sustituye a la imagen pequeña del CV
+    if _n["titulo"] == "La profanación del Monumento a la Patria":
+        _n["fecha"] = "Fecha por confirmar"
+        _n["resumen"] = "Tras unas pintas con aerosol en el monumento, la arquitecta Gladys Díaz Negrón, responsable de la restauración, es entrevistada mientras limpia los muros de la escultura."
+    if _n["titulo"] == "Ofrecen mayor atención y mantenimiento continuo para el Monumento a la Patria":
+        _n["fecha"] = "Enero de 1993"
+    if _n["titulo"].endswith("convento de Maní") or _n["titulo"].endswith("exconvento de Maní"):
+        _n["fecha"] = "1998"
+PRENSA = sorted(PRENSA + _PRENSA_05, key=lambda n: -n["anio"] if n["anio"] else 1)
+PRENSA_GRUPOS = [("2020 a la fecha", "p2020", lambda a: a >= 2020), ("2010–2019", "p2010", lambda a: 2010 <= a < 2020),
+                 ("2000–2009", "p2000", lambda a: 2000 <= a < 2010), ("1990–1999", "p1990", lambda a: 0 < a < 2000),
+                 ("Sin fecha confirmada", "psf", lambda a: a == 0)]
+
+_O = {o["slug"]: o for o in OBRAS}
+
+_o = _O["tun-ha"]
+_o["tecnica"] = "Piedra de Ticul, talla directa"
+_o["nota"] = ("Realizada en el II Simposio de Escultura en Piedra Tuunich Ka' (Centro de Artes Visuales, Mérida, agosto de 2013) y donada a la Secretaría "
+              "de la Cultura y las Artes de Yucatán. Aparece en el catálogo del simposio, «Piezas de origen 3».")
+_o["imgs"] = [(Z_ESC + "ESC-TUN HA/CAM00214.jpg", "Tun Ha, escultura redonda en piedra de Ticul: una mujer recoge agua entre las manos"),
+              (Z_ESC + "ESC-TUN HA/1.- TUN-HA.JPG", "Tun Ha terminada, en el patio del simposio"),
+              (Z_ESC + "ESC-TUN HA/CAM00160.jpg", "Tun Ha, vista posterior"),
+              ("C:c-033-048.jpg", "Tun Ha en el catálogo de la artista"),
+              {"src": Z_ESC + "ESC-TUN HA/1.- SIMPOSIO GRDN.JPG", "alt": "La artista inicia la talla en el II Simposio Tuunich Ka', 2013", "foco": "55% 60%"},
+              (Z_ESC + "ESC-TUN HA/3.- SIMPOSIO GRDN.JPG", "Desbaste de la piedra con esmeril"),
+              (Z_ESC + "ESC-TUN HA/5.- SIMPOSIO GRDN.JPG", "Trabajo de detalle sobre la pieza"),
+              (Z_ESC + "ESC-TUN HA/CAM00099.jpg", "La pieza a medio proceso"),
+              (Z_ESC + "ESC-TUN HA/6.- SIMPOSIO GRDN.JPG", "La artista con sus ayudantes durante el simposio")]
+_o["pend"] = [p for p in _o.get("pend", []) if p != "E2"]
+
+_o = _O["memoria-de-mis-recuerdos"]
+_o["imgs"][5:5] = [(Z_ESC + "ESC-MEMORIA DE MIS REC-CHIAPAS/IMG_20220418_151051.jpg", "La versión de tamaño natural terminada, en el taller, 2022"),
+                   (Z_ESC + "ESC-MEMORIA DE MIS REC-CHIAPAS/IMG_20220418_151113.jpg", "Detalle del rostro y las trenzas"),
+                   (Z_ESC + "ESC-MEMORIA DE MIS REC-CHIAPAS/IMG_20220402_131956_TIMEBURST1 - Copia.jpg", "La artista da los últimos retoques a la pátina, 2022"),
+                   (Z_ESC + "ESC-MEMORIA DE MIS REC-CHIAPAS/IMG_20220402_133951.jpg", "Trabajo de pátina en el taller")]
+
+_o = _O["puruxita"]
+_o["imgs"][0:0] = [(Z_ESC + "ESC-PURUXITA BRONCE  YPLATA/IMG_20220418_145502.jpg", "Puruxita, figura redonda que se abraza las piernas"),
+                   (Z_ESC + "ESC-PURUXITA BRONCE  YPLATA/IMG_20220418_145723.jpg", "Puruxita, vista frontal"),
+                   (Z_ESC + "ESC-PURUXITA BRONCE  YPLATA/IMG_20220418_145540.jpg", "Puruxita, vista de tres cuartos"),
+                   (Z_ESC + "ESC-PURUXITA BRONCE  YPLATA/IMG_20220418_145520.jpg", "Puruxita, vista posterior con la trenza")]
+
+_O["enojo"]["imgs"].insert(1, (Z_ESC + "ESC-ENOJO/IMG_20220704_153507.jpg", "Enojo, versión con pátina verde, 2022"))
+_O["piedra-y-agua"]["imgs"].insert(1, (Z_ESC + "ESC-PIEDRA Y AGUA/15.- MAR Y TIERRA.jpg", "La pieza en la explanada del Gran Museo del Mundo Maya"))
+
+for _p in OBRA_PUBLICA:
+    if _p["titulo"].startswith("Mural «Hacienda Mayab»"):
+        _p["imgs"].insert(1, (Z_MUR + "CAM00406.jpg", "Detalle: los cortadores de henequén"))
+        _p["proceso"] = [(Z_MUR + "CAM00114.jpg", "Bocetos de los personajes a tamaño real"),
+                         (Z_MUR + "CAM00097.jpg", "Trazo de uno de los personajes"),
+                         (Z_MUR + "CAM00183.jpg", "Las figuras recortadas se acomodan sobre el tablero"),
+                         (Z_MUR + "CAM00220.jpg", "La artista pinta el fondo del mural"),
+                         (Z_MUR + "CAM00339.jpg", "La casa principal de la hacienda, en relieve"),
+                         (Z_MUR + "CAM00357.jpg", "El fondo terminado, con los huecos de las figuras"),
+                         (Z_MUR + "CAM00377.jpg", "Uno de los personajes ya policromado"),
+                         (Z_MUR + "CAM00395.jpg", "Montaje de las piezas en el sitio")]
+    if _p["titulo"] == "Animales a tamaño natural":
+        _p["anio"] = "2011–2012"
+        _p["texto"] = ("Serie de animales de la fauna peninsular a tamaño natural, con policromía realista, modelados en barro y vaciados en fibra de vidrio "
+                       "y resina para resistir la intemperie: cocodrilos, iguanas, tortugas, mapaches, garzas, armadillos, un pecarí, una lechuza, "
+                       "un águila y una boa. El encargo fue para Cozumel.")
+        _p["imgs"] = [(Z_ANI + "ANIMALITOS VARIOS/IMG_0714.JPG", "Parte de la serie terminada: cocodrilo, iguanas, mapaches y pecarí"),
+                      (Z_ANI + "ANIMALITOS VARIOS/IMG_0724.JPG", "Iguana y cocodrilo terminados"),
+                      (Z_ANI + "ANIMALITOS VARIOS/IMG_0723.JPG", "Familia de mapaches"),
+                      {"src": Z_ANI + "9.-LECHUSA/IMG_0494.JPG", "alt": "Lechuza", "foco": "50% 35%"},
+                      {"src": Z_ANI + "7.-GARZA/IMG_0713.JPG", "alt": "Garzas", "foco": "50% 30%"}] + _p["imgs"]
+        _p["proceso"] = [(Z_ANI + "ANIMALITOS COZUMEL-1er envio/1- cocodrilo.JPG", "Modelado del cocodrilo en barro"),
+                         {"src": Z_ANI + "11-A-ARMADILLO PAPA/IMG_0420.JPG", "alt": "La artista modela el armadillo", "foco": "50% 30%"},
+                         (Z_ANI + "2-A-COCODRILO BEBE/IMG_0186.JPG", "Molde de una de las crías de cocodrilo"),
+                         (Z_ANI + "ANIMALITOS VARIOS/IMG_0434.JPG", "Vaciados en resina antes de la policromía")]
+
+_r = RESTAURACION[0]
+_r["anio"] = "1992–1993"
+_r["imgs"] = [({"src": s[0], "alt": s[1], "bloque_pub": True} if "Imagen1" in s[0] and s[0].endswith(("Imagen11.png", "Imagen12.png")) else s) for s in _r["imgs"]] + [_z(2585, "El monumento con andamios durante la restauración")]
+_r["texto"] = _r["texto"] + (" Los trabajos comenzaron el 27 de septiembre de 1992 y, en enero de 1993, el Centro de Conservación del INBA calificó "
+                             "la restauración de «espléndida y absolutamente profesional».")
+_r["durante"] = list(_r.get("durante", [])) + [_z(2588, "Durante: la artista retoca los relieves desde el andamio"),
+                                               _z(2586, "Durante: la artista junto a una de las volutas del monumento"),
+                                               _z(2589, "Durante: trabajo de detalle en los relieves")]
+_r["prensa"] = [(_z(2542, "Por Esto!, 23 de septiembre de 1992: «Será restaurado Monumento a la Patria»")),
+                (_z(2533, "Novedades, 22 de enero de 1993: «Califican de “excelentes” las obras de restauración del Monumento a la Patria»"))] + list(_r["prensa"])
+
+CARTELES += [_z(2597, "Invitación a la exposición Recuerdos, Centro Cultural José Martí, 2004"),
+             _z(2582, "Folleto de la exposición Mujeres, MACAY, octubre a diciembre de 2007")]
+
+EXPOSICIONES += [("2018", "cur", "Homenaje a Jorge Cherriz", "Pieza del Mes del Museo de la Ciudad dedicada al escultor Jorge Cherriz, promovida por el grupo Art'hó. Mérida.", False),
+                 ("1996", "col", "454.º aniversario de la fundación de Mérida", "Exposición de pintura y escultura de treinta artistas en la galería Art'hó. Mérida.", False)]
+EXPOSICIONES.sort(key=lambda x: -int(x[0][:4]))
+
+# Pendientes que se resolvieron o cambiaron con el USB 05
+PENDIENTES.pop("E2", None)
+PENDIENTES["E11"] = ("2.-ESCULTURA", "«Puruxita»: medidas y año (las fotos en alta resolución ya llegaron). ¿Las cuatro fotos de estudio de 2022 son de la versión en bronce o de la de plata?")
+PENDIENTES["R6"] = ("R-RESTAURACIONES", "Animales a tamaño natural: en qué lugar de Cozumel están, quién los encargó y cuántas piezas fueron en total. Si existe, una foto de las piezas ya colocadas.")
+PENDIENTES["PR1"] = ("11.-PRENSA", "Periódico y fecha de los recortes marcados con «Fecha por confirmar» o «Prensa de Mérida», links a notas en línea y videos o entrevistas (YouTube u otros).")
+POR_CONFIRMAR["C11"] = ("Monumento a la Patria: los recortes del USB 05 fechan el inicio el 27 de septiembre de 1992 y la evaluación del INBA el 22 de enero de 1993. "
+                        "Puse 1992–1993. Justo Sierra y Carrillo Puerto siguen en 1991; confirmar esos dos años.")
+POR_CONFIRMAR["C28"] = "Mural «Hacienda Mayab»: las fotos del proceso son de julio y agosto de 2012, pero la ficha dice 2013. ¿En qué año se terminó y se inauguró?"
+POR_CONFIRMAR["C29"] = "Convento de Maní: el CV dice 1997, pero los recortes de la maqueta y de la rueda de prensa son de septiembre de 1998. Puse 1998 en Prensa."
+POR_CONFIRMAR["C30"] = "«Memoria de mis recuerdos»: las fotos de estudio de 2022 muestran la pieza de tamaño natural con blusa blanca. ¿Es la misma que está en Tuxtla Gutiérrez?"
